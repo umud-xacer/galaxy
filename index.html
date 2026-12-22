@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Umida · Yuraklarni ushla 💘</title>
+<meta name="description" content="Kichik 3D sovg'a va ikki o'yin: yuraklarni ushla, rasm boshqotirmasi.">
+<meta name="theme-color" content="#ffd3e6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yuraklar">
+<meta property="og:title" content="Senga kichik sovg'a bor 🎁">
+<meta property="og:description" content="Qutini och 💘">
+<meta property="og:image" content="https://umud-xacer.github.io/galaxy/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -285,6 +296,16 @@
   .gfmsg{padding-bottom:26px}
   @media (orientation:portrait) and (max-width:600px){.gfmsg{font-size:.95rem;line-height:1.32}.gfmsg .btn{margin-top:10px;padding:12px 24px;font-size:1rem}}
 
+  /* ====== ILOVA: yuklanish, pauza, o'rnatish ====== */
+  #boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(#ffd3e6,#fff2f5 55%,#ffe3d6);transition:opacity .5s}
+  #boot.off{opacity:0;pointer-events:none}
+  #boot svg{width:84px;animation:hbeat 1.1s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(226,62,126,.35))}
+  .pausebtn{pointer-events:auto;cursor:pointer;font-family:inherit;min-width:44px;min-height:34px}
+  #pauseBox{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,235,243,.82);backdrop-filter:blur(5px)}
+  #pauseBox.on{display:flex;animation:fadein .25s ease}
+  #install{display:none}
+  #install.on{display:inline-block}
+
   /* ====== 3D QATLAM (scene3d.js ishga tushsa body.three) ====== */
   #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
   .three .sun,.three .cloud,.three .star{display:none}
@@ -294,6 +315,7 @@
   .three .bscene>*,.three #field .heart,.three .basket,.three .photoheart svg{visibility:hidden}
   .three .photoheart{filter:none}
   .three .bscene{width:min(100%,680px,calc((100vh - 230px)*1.4667))}
+  @media (orientation:portrait){.three .bscene{aspect-ratio:1/1;width:min(100%,680px,calc(100vh - 330px))}}
   .three .mascot,.three .qemo{visibility:hidden;animation:none;font-size:0!important;width:170px;height:clamp(70px,21vh,170px);margin-bottom:10px;filter:none}
   .three h1{text-shadow:0 1px 0 #fff,0 2px 0 #ffd3e4,0 3px 0 #ffb9d4,0 4px 0 #ff9fc4,0 5px 0 #f285b0,0 12px 20px rgba(226,62,126,.35)}
   .three #bridge h1{text-shadow:0 0 18px rgba(255,139,189,.6),0 2px 0 #b8336a,0 4px 0 #7d2350}
@@ -305,6 +327,7 @@
 </style>
 </head>
 <body>
+<div id="boot"><svg viewBox="0 0 100 92" aria-label="Yuklanmoqda"><path d="M50 90 C18 68 0 50 0 28 C0 11 13 0 28 0 C39 0 46 6 50 14 C54 6 61 0 72 0 C87 0 100 11 100 28 C100 50 82 68 50 90Z" fill="#ff5e9c"/></svg></div>
 <div class="sun"></div>
 <div class="cloud" style="width:140px;height:60px;top:14%;left:-40px"></div>
 <div class="cloud" style="width:100px;height:46px;top:30%;right:-30px"></div>
@@ -389,11 +412,15 @@
   </div>
   <div class="hud2">
     <div class="lives" id="lives"></div>
-    <div class="chip">🏆 <span id="best">0</span></div>
+    <div><button class="chip pausebtn" id="pauseBtn" aria-label="Pauza">⏸</button> <span class="chip">🏆 <span id="best">0</span></span></div>
   </div>
   <div class="combo" id="combo"></div>
   <div class="cheer" id="cheer"></div>
   <div class="basket" id="basket">🧺</div>
+  <div id="pauseBox"><h1>Pauza</h1>
+    <button class="btn" id="resume">Davom etish ▶</button>
+    <button class="btn ghost" id="pauseMenu">🏠 Menyu</button>
+  </div>
 </div>
 
 <!-- MENYU -->
@@ -405,6 +432,7 @@
     <button class="mcard" id="mHearts"><span class="ic">💕</span><span><b>Yuraklarni ushla</b><small>Tez bo'l! Rekord: <span id="mBest">0</span> ochko</small></span></button>
     <button class="mcard" id="mPuzzle"><span class="ic">🧩</span><span><b>Rasm boshqotirmasi</b><small>Bo'laklarni joyiga qo'y · <span id="mPz">1-daraja</span></small></span></button>
   </div>
+  <button class="btn ghost" id="install">📲 Telefonga o'rnatish</button>
 </div>
 
 <!-- PAZL (jigsaw) -->
@@ -493,7 +521,7 @@
   <div class="btnrow"><button class="btn yellow" id="again">Rekordni yangilash 🔁</button><button class="btn ghost" id="yesMenu">🎮 O'yinlar</button></div>
 </div>
 
-<button class="mute" id="mute" title="Ovoz">🔊</button>
+<button class="mute" id="mute" title="Ovoz" aria-label="Ovoz">🔊</button>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -533,15 +561,16 @@ addEventListener('pagehide',()=>{if(leftSent)return;leftSent=true;const s=Math.r
 notify(visits>1?`👀 Umida o'yinni YANA ochdi (${visits}-marta)`:'👀 Umida o\'yin saytini ochdi');
 
 /* ===== OVOZ ===== */
-let AC,muted=false;
-function tone(f,t){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();
+let AC,muted=false;try{muted=localStorage.getItem('umida_mute')==='1'}catch(e){}
+$('mute').textContent=muted?'🔇':'🔊';
+function tone(f,t){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();const o=AC.createOscillator(),g=AC.createGain();
   o.type=t||'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
   g.gain.setValueAtTime(.001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.16,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.22);
   o.start();o.stop(AC.currentTime+.24)}catch(e){}}
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';try{localStorage.setItem('umida_mute',muted?'1':'0')}catch(e){}};
 
 /* ===== EKRANLAR ===== */
-function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');guardBack(id)}
 
 /* ===== O'YIN (cheksiz, rekordli) =====
    Algoritm (Egg Catcher / Fruit Catch uslubida):
@@ -554,7 +583,7 @@ const field=$('field'),basket=$('basket');
 const SURPRISE_AT=12,MAXLIVES=5;
 const EMO=['💕','💗','💓','💖','❤️','💝','💞'];
 let hearts=[],score=0,playing=false,spawnT=0,bx=0,btarget=0,W=0,H=0,last=0;
-let lives=MAXLIVES,level=1,combo=0,maxCombo=0,caughtN=0,missN=0,lastX=null,surpriseSeen=false,lastScore=0,playT0=0;
+let paused=false,lives=MAXLIVES,level=1,combo=0,maxCombo=0,caughtN=0,missN=0,lastX=null,surpriseSeen=false,lastScore=0,playT0=0;
 let best=0;try{best=+localStorage.getItem('umida_game_best')||0}catch(e){}
 $('best').textContent=best;
 
@@ -575,7 +604,7 @@ function mult(){return combo>=25?3:combo>=10?2:1}
 function startGame(){
   go('game');fit();bx=btarget=W/2;score=0;lives=MAXLIVES;level=1;combo=0;maxCombo=0;caughtN=0;missN=0;lastX=null;
   hearts.forEach(h=>h.el.remove());hearts=[];drawLives();drawHud();
-  playing=true;spawnT=0.4;last=performance.now();playT0=Date.now();
+  paused=false;$('pauseBox').classList.remove('on');playing=true;spawnT=0.4;last=performance.now();playT0=Date.now();
   notify('🎮 O\'yinni boshladi (rekord: '+best+')');
   requestAnimationFrame(loop);
 }
@@ -595,7 +624,7 @@ function showBridge(){
   const b=$('bridge'),sc=$('bscene'),run=++bridgeRun;b.classList.remove('drawn');
   const hl=$('heartLine');hl.style.animation='none';hl.style.strokeDashoffset=hl.dataset.len;void hl.offsetWidth;hl.style.animation='';
   go('bridge');sc.classList.add('walking');
-  const gx0=62,gx1=196,bx0=378,bx1=244,D=3200,t0=performance.now();
+  const gx0=62,gx1=206,bx0=378,bx1=234,D=5400,t0=performance.now();
   place($('girl'),gx0);place($('boy'),bx0);
   notify('🌉 Ko\'prik sahnasini ko\'ryapti');
   (function step(now){if(run!==bridgeRun)return;let t=Math.min(1,(now-t0)/D);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -658,7 +687,7 @@ $('again').onclick=()=>{notify('🔁 Qaytadan o\'ynadi');tone(680);startGame()};
 
 /* savatcha boshqaruvi — silliq lerp */
 function setTarget(clientX){const r=field.getBoundingClientRect();btarget=Math.max(46,Math.min(W-46,clientX-r.left))}
-field.parentElement.addEventListener('mousemove',e=>{if(playing)setTarget(e.clientX)});
+field.parentElement.addEventListener('mousemove',e=>{if(playing&&!paused)setTarget(e.clientX)});
 field.parentElement.addEventListener('touchmove',e=>{if(playing&&e.touches[0])setTarget(e.touches[0].clientX)},{passive:true});
 field.parentElement.addEventListener('touchstart',e=>{if(playing&&e.touches[0])setTarget(e.touches[0].clientX)},{passive:true});
 
@@ -685,7 +714,7 @@ function pop(x,y,txt){const p=document.createElement('div');p.className='pop';p.
 function cheer(txt){const c=$('cheer');c.textContent=txt;c.classList.remove('show');void c.offsetWidth;c.classList.add('show')}
 
 function loop(ts){
-  if(!playing)return;
+  if(!playing||paused)return;
   const dt=Math.min(.05,(ts-last)/1000);last=ts;
   bx+=(btarget-bx)*Math.min(1,dt*(16+level*1.5));
   basket.style.transform=`translate(${bx}px,0) translateX(-50%)`;
@@ -738,7 +767,7 @@ function gameOver(){
   const secs=Math.round((Date.now()-playT0)/1000);
   notify((isRec?'🏆 YANGI REKORD: ':'🎮 O\'yin tugadi: ')+score+' ochko\n⚡ Daraja: '+level+' · 💕 ushladi: '+caughtN+' · 💧 tushirdi: '+missN+' · 🔥 kombo: '+maxCombo+'\n🏆 Rekord: '+best+' · ⏱ '+secs+' s');
   cheer(isRec?'🏆 REKORD!':'💔 Jonlar tugadi');
-  setTimeout(()=>{hearts.forEach(h=>h.el.remove());hearts=[];showOver(isRec)},1200);
+  setTimeout(()=>{if(playing||!$('game').classList.contains('active'))return;hearts.forEach(h=>h.el.remove());hearts=[];showOver(isRec)},1200);
 }
 
 function showOver(isRec){
@@ -754,6 +783,24 @@ function showOver(isRec){
 }
 $('toSurprise').onclick=()=>{tone(700);surpriseSeen=true;showCongrats()};
 $('retry').onclick=()=>{tone(680);notify('🔁 Qaytadan o\'ynadi');startGame()};
+
+/* ===== PAUZA, ORQAGA TUGMASI, FONGA O'TISH ===== */
+function pauseGame(){if(!playing||paused)return;paused=true;$('pauseBox').classList.add('on')}
+function resumeGame(){if(!playing||!paused)return;paused=false;$('pauseBox').classList.remove('on');last=performance.now();requestAnimationFrame(loop)}
+function quitGame(){playing=paused=false;$('pauseBox').classList.remove('on');hearts.forEach(h=>h.el.remove());hearts=[];showMenu()}
+$('pauseBtn').onclick=()=>{tone(500);pauseGame()};
+$('resume').onclick=()=>{tone(680);resumeGame()};
+$('pauseMenu').onclick=()=>{tone(600);quitGame()};
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' '&&$('game').classList.contains('active')){if(!playing)return;e.preventDefault();paused?resumeGame():pauseGame()}});
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidAt=performance.now();pauseGame()}
+  else if(hidAt){if(pz&&!pz.done)pz.t0+=performance.now()-hidAt;hidAt=0}}); // boshqotirma vaqti fonda yurmaydi
+function guardBack(id){if(id==='gift'||id==='start'||history.state&&history.state.g)return;history.pushState({g:1},'')}
+addEventListener('popstate',()=>{const a=document.querySelector('.screen.active'),id=a?a.id:'';
+  if(id==='game'){if(playing&&!paused){pauseGame();guardBack(id)}else quitGame()}
+  else if(id==='puzzle')$('pMenu').onclick();
+  else if(['over','yes','ask','congrats'].includes(id))showMenu()});
 
 /* ===== MENYU ===== */
 function showMenu(){$('mBest').textContent=best;$('mPz').textContent=pzUnlocked>PZ.length?'hammasi yechildi 🏆':pzUnlocked+'-daraja';go('menu')}
@@ -1042,6 +1089,17 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
   layout();
 })();
 </script>
-<script type="module" src="scene3d.js"></script>
+<script>
+/* yuklanish ekrani: 3D tayyor bo'lganda yoki 6 soniyada (2D bilan) yopiladi */
+(function(){const b=$('boot'),off=()=>{b.classList.add('off');setTimeout(()=>b.remove(),600);mo.disconnect()};
+  const mo=new MutationObserver(()=>{if(document.body.classList.contains('three'))off()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(off,6000);window.no3d=off})();
+/* ilova: internetsiz ishlash va telefonga o'rnatish */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let askInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;$('install').classList.add('on')});
+$('install').onclick=async()=>{if(!askInstall)return;tone(680);askInstall.prompt();await askInstall.userChoice;askInstall=null;$('install').classList.remove('on')};
+addEventListener('appinstalled',()=>$('install').classList.remove('on'));
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="scene3d.js" onerror="no3d()"></script>
 </body>
 </html>

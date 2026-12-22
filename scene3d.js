@@ -2,7 +2,9 @@
    O'yin mantig'i index.html da o'zgarmagan holda qoladi. Bu modul uning holatini
    (faol ekran, hearts, bx, W, H) har kadrda o'qib, 3D sahnada chizadi.
    WebGL yoki kutubxona ishlamasa, body ga "three" klassi qo'shilmaydi va eski 2D ko'rinish qoladi. */
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as T from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { Water } from './vendor/Water.js';
 
 const el = id => document.getElementById(id);
 const FOV = 40, DIST = 12, VIEW_H = 2 * DIST * Math.tan(FOV * Math.PI / 360); // z=0 da ko'rinadigan balandlik
@@ -15,7 +17,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1;
 const canvas = document.createElement('canvas');
 canvas.id = 'gl';
 const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-R.setClearColor(0, 0);
+R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
 const cam = new T.PerspectiveCamera(FOV, 1, .1, 200);
 let VW = 1, VH = 1, dpr = Math.min(2, devicePixelRatio || 1);
 function resize() {
@@ -175,45 +177,78 @@ function starField(n, place, size) {
 const night = new T.Scene(); night.environment = env; night.environmentIntensity = .16;
 night.background = skyTexture([[0, '#0c0e2c'], [.5, '#272a63'], [1, '#4b3f80']]); night.fog = new T.Fog(0x2c2c66, 22, 60);
 night.add(new T.HemisphereLight(0x8f9cff, 0x2a1b45, 1.1));
-{ const l = new T.DirectionalLight(0xffedc0, 1.5); l.position.set(5, 6, -7); night.add(l); const f = new T.DirectionalLight(0xffb9d8, 1.1); f.position.set(-3, 4, 9); night.add(f); }
+{
+  const l = new T.DirectionalLight(0xdfe6ff, 2.2); l.position.set(2.6, 8, -6); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -.0006; l.shadow.normalBias = .02;
+  Object.assign(l.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); night.add(l);
+  const f = new T.DirectionalLight(0xffdcc8, 1.7); f.position.set(-2.5, 4.5, 9); night.add(f);
+}
 const nightStars = starField(700, () => { const a = rnd(-1.5, 1.5); return [Math.sin(a) * 45, rnd(0, 34), -Math.cos(a) * 45, [0xffffff, 0xffe9b0, 0xc9d4ff][Math.random() * 3 | 0]]; }, .5); night.add(nightStars);
 
-const moon = new T.Group(); moon.position.set(4.4, 4.5, -7); night.add(moon);
+const moon = new T.Group(); moon.position.set(.35, 4.5, -15); night.add(moon);
 {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#fff3c4'; x.fillRect(0, 0, 512, 256);
   for (let i = 0; i < 46; i++) { x.fillStyle = `rgba(222,186,110,${rnd(.15, .4)})`; x.beginPath(); x.arc(rnd(0, 512), rnd(30, 226), rnd(4, 24), 0, 7); x.fill(); }
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  const b = mesh(new T.SphereGeometry(1.25, 48, 32), new T.MeshBasicMaterial({ map: t, fog: false })); moon.add(b); moon.userData.ball = b;
-  const g = glow(0xffe2a0, 7, .75); g.material.fog = false; moon.add(g);
+  const b = mesh(new T.SphereGeometry(1.7, 48, 32), new T.MeshBasicMaterial({ map: t, fog: false })); moon.add(b); moon.userData.ball = b;
+  const g = glow(0xffe2a0, 8.5, .6); g.material.fog = false; moon.add(g);
 }
 
-const waterG = new T.PlaneGeometry(90, 60, 70, 60); waterG.rotateX(-Math.PI / 2);
-const water = mesh(waterG, new T.MeshStandardMaterial({ color: 0x27337c, roughness: .42, metalness: .3 }), 0, -.55, -10); night.add(water);
-const waterY = waterG.attributes.position;
-const glints = []; // oyning suvdagi aksi
-for (let i = 0; i < 16; i++) { const g = mesh(new T.PlaneGeometry(1, .07), new T.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: .5, depthWrite: false }), 4.2 + rnd(-.3, .3), -.36, -5 + i * .55); g.rotation.x = -Math.PI / 2; g.userData = { w: rnd(.5, 1.5), p: rnd(0, 6) }; glints.push(g); night.add(g); }
+/* suv: oy, ko'prik va odamlarni haqiqiy aks ettiradi; to'lqin teksturasi shu yerda hisoblanadi */
+const ripples = (() => {
+  const n = 256, w = [], h = (x, y) => { let v = 0; for (const [a, b, p, k] of w) v += k * Math.sin((a * x + b * y) / n * 6.28318 + p); return v; };
+  for (let i = 0; i < 26; i++) { const a = Math.round(rnd(-14, 14)), b = Math.round(rnd(-14, 14)), l = Math.hypot(a, b) || 1; w.push([a, b, rnd(0, 6.28), 1.6 / Math.pow(l, 1.05)]); }
+  const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const z = h(i, j), v = new T.Vector3((z - h(i + 1, j)) * 5, (z - h(i, j + 1)) * 5, 1).normalize(), o = (j * n + i) * 4; d.data.set([v.x * 127 + 128, v.y * 127 + 128, v.z * 127 + 128, 255], o); }
+  x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+})();
+const water = new Water(new T.PlaneGeometry(160, 160), { textureWidth: 512, textureHeight: 512, waterNormals: ripples, sunDirection: new T.Vector3(.35, 4.5, -15).normalize(), sunColor: 0xffe6b0, waterColor: 0x0b1440, distortionScale: .7, fog: true });
+water.rotation.x = -Math.PI / 2; water.position.set(0, -.5, 0); water.material.uniforms.size.value = 5; night.add(water);
 
 const deck = x => 1.5 * (1 - (x / 4.5) ** 2);         // SVG dagi yoyning o'zi, 1 birlik = 40 SVG px
-const wood = mat(0xb06f58, { roughness: .8 }), wood2 = mat(0x8f5647, { roughness: .8 }), rail = mat(0xff9cc6, { roughness: .4, emissive: 0xff5e9c, emissiveIntensity: .12 });
-for (let i = 0; i < 44; i++) {
-  const x = -4.5 + (i + .5) * 9 / 44, p = mesh(G.box, i % 2 ? wood : wood2, x, deck(x) - .06, 0); p.scale.set(.19, .1, 1.5); p.rotation.z = Math.atan(-3 * x / 20.25); night.add(p);
+function woodTexture() { // yog'och tolalari
+  const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#8a6245'; x.fillRect(0, 0, 128, 512);
+  for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(${Math.random() < .5 ? '48,28,16' : '190,142,102'},${rnd(.05, .28)})`; x.lineWidth = rnd(.5, 2.4); const a = rnd(0, 128), b = rnd(-6, 6); x.beginPath(); x.moveTo(a, 0); x.bezierCurveTo(a + b, 170, a - b, 340, a + b * .5, 512); x.stroke(); }
+  for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(40,22,12,.5)'; x.beginPath(); x.ellipse(rnd(10, 118), rnd(20, 490), rnd(2, 5), rnd(5, 11), 0, 0, 7); x.fill(); }
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t;
 }
-const arc = (dy, z, r, m) => { const pts = []; for (let i = 0; i <= 30; i++) { const x = -4.5 + i * .3; pts.push(new T.Vector3(x, deck(x) + dy, z)); } night.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 50, r, 8), m)); };
-for (const z of [-.75, .75]) {
-  arc(z > 0 ? .5 : .7, z, .055, rail); arc(-.16, z, .11, wood2);
-  for (let x = -4; x <= 4.01; x += .8) { const h = z > 0 ? .5 : .7, p = mesh(new T.CylinderGeometry(.032, .032, h, 8), rail, x, deck(x) + h / 2, z); night.add(p); }
+const woodMap = woodTexture(), shade = o => { o.castShadow = o.receiveShadow = true; return o; };
+const planks = [0xffffff, 0xd8c7ba, 0xf0ddc8, 0xc4ad9d].map(c => mat(c, { map: woodMap, roughness: .82 })), wood2 = mat(0x7a5540, { map: woodMap, roughness: .85 }), rail = mat(0xa87a5c, { map: woodMap, roughness: .7 });
+for (let i = 0; i < 56; i++) {
+  const x = -4.5 + (i + .5) * 9 / 56, p = shade(mesh(G.box, planks[Math.random() * 4 | 0], x, deck(x) - .06 + rnd(-.006, .006), rnd(-.02, .02))); p.scale.set(.152, .09, 1.62); p.rotation.z = Math.atan(-3 * x / 20.25); night.add(p);
 }
+const arc = (dy, z, r, m) => { const pts = []; for (let i = 0; i <= 30; i++) { const x = -4.5 + i * .3; pts.push(new T.Vector3(x, deck(x) + dy, z)); } night.add(shade(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, r, 10), m))); };
+const bulbs = [];
+for (const z of [-.8, .8]) {
+  const H = z > 0 ? .5 : .95; // oldingi panjara past: odamlar to'silmasin
+  arc(H, z, .05, rail); arc(H * .52, z, .024, rail); arc(-.17, z, .11, wood2);
+  for (let x = -4; x <= 4.01; x += 1) { const p = shade(mesh(new T.CylinderGeometry(.04, .05, H + .1, 10), rail, x, deck(x) + H / 2, z)); night.add(p); const k = mesh(G.ball, rail, x, deck(x) + H + .07, z); k.scale.setScalar(.065); night.add(k); }
+  for (let i = 0; i < 40; i++) { const x = -4 + i * .2, sag = Math.abs(Math.sin(x * Math.PI)) * .1; bulbs.push([x, deck(x) + H - .03 - sag, z + Math.sign(z) * .05, i % 3 ? 0xffd9a0 : 0xff9cc6]); }
+}
+const fairy = starField(bulbs.length, i => bulbs[i], .24); night.add(fairy); const fairyCore = starField(bulbs.length, i => bulbs[i], .09); night.add(fairyCore);
 const lamps = [];
 for (const s of [-1, 1]) {
-  night.add(mesh(new T.CylinderGeometry(.06, .08, 1.7, 10), wood2, 4.5 * s, .75, .75));
-  const l = mesh(G.ball, new T.MeshBasicMaterial({ color: 0xffa15a }), 4.5 * s, 1.75, .75); l.scale.set(.22, .27, .22); night.add(l);
+  const iron = mat(0x23232e, { roughness: .5, metalness: .6 });
+  night.add(shade(mesh(new T.CylinderGeometry(.04, .07, 1.9, 12), iron, 4.6 * s, .8, .85)));
+  const l = mesh(new T.CylinderGeometry(.12, .085, .3, 6), new T.MeshBasicMaterial({ color: 0xffd59a }), 4.6 * s, 1.9, .85); night.add(l);
+  night.add(mesh(new T.ConeGeometry(.19, .14, 6), iron, 4.6 * s, 2.12, .85), mesh(new T.CylinderGeometry(.11, .07, .05, 6), iron, 4.6 * s, 1.73, .85));
   const g = glow(0xff8a4a, 2, .7); g.position.copy(l.position); night.add(g);
   const pl = new T.PointLight(0xff9a55, 9, 7); pl.position.set(4.3 * s, 1.8, 1.3); night.add(pl); lamps.push({ g, pl });
-  const bank = mesh(new T.SphereGeometry(1, 32, 20), mat(0x2a7a62, { roughness: 1 }), 7.6 * s, -1, -.4); bank.scale.set(3.7, 1.15, 3.2); night.add(bank);
-  for (const [x, z, h] of [[6.2, -1.6, 1.5], [7.4, -.6, 2], [8.4, -2.2, 2.4]]) {
-    night.add(mesh(new T.CylinderGeometry(.09, .12, .6, 8), wood2, x * s, .2, z));
-    for (let k = 0; k < 3; k++) night.add(mesh(new T.ConeGeometry(.62 - k * .15, h * .45, 9), mat(0x2f8a70, { roughness: .95, flatShading: true }), x * s, .6 + h * .28 * k, z));
+  const bank = shade(mesh(new T.SphereGeometry(1, 48, 28), mat(0x24452f, { roughness: 1, envMapIntensity: .4 }), 8.1 * s, -1.02, -.6)); bank.scale.set(4.1, 1.2, 3.6);
+  { const p = bank.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .035 * Math.sin(x * 9 + z * 7) + .025 * Math.sin(z * 17 - x * 5); p.setXYZ(i, x * k, y * k, z * k); } bank.geometry.computeVertexNormals(); }
+  night.add(bank);
+  for (const [x, z, h] of [[6.3, -2, 2.6], [7.5, -1.1, 3.5], [8.7, -2.6, 4.2], [9.6, -.8, 3.1], [7, -3.2, 3.7]]) { const p = pine(h); p.position.set(x * s, -.05, z); p.rotation.y = rnd(0, 6); night.add(p); }
+  const blades = new T.InstancedMesh(new T.ConeGeometry(.018, .2, 3), mat(0x4a7a4c, { roughness: 1, envMapIntensity: .5 }), 700), o = new T.Object3D();
+  for (let i = 0; i < 700; i++) { const a = rnd(0, 6.28), k = Math.sqrt(Math.random()) * .93; o.position.set(8.1 * s + Math.cos(a) * k * 4.1, -1.02 + Math.sqrt(1 - k * k) * 1.2 + .05, -.6 + Math.sin(a) * k * 3.6); o.rotation.set(rnd(-.35, .35), rnd(0, 3), rnd(-.35, .35)); o.scale.setScalar(rnd(.5, 1.2)); o.updateMatrix(); blades.setMatrixAt(i, o.matrix); }
+  night.add(blades);
+}
+function pine(h) { // qarag'ay: tartibsiz qirrali shox qavatlari
+  const g = new T.Group(), m = mat(new T.Color(0x1d4632).offsetHSL(rnd(-.02, .02), 0, rnd(-.03, .03)), { roughness: 1, flatShading: true, envMapIntensity: .5 }); g.add(shade(mesh(new T.CylinderGeometry(.03 * h, .045 * h, h * .4, 8), wood2, 0, h * .2)));
+  for (let k = 0; k < 9; k++) {
+    const t = k / 9, c = new T.ConeGeometry(h * .25 * (1 - t * .86), h * .24, 18, 1, true), p = c.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const j = (i % 2 ? .66 : 1.08) * rnd(.9, 1.1); p.setXYZ(i, p.getX(i) * j, p.getY(i) - (i % 2 ? 0 : h * .035), p.getZ(i) * j); }
+    c.computeVertexNormals(); const o = shade(mesh(c, m, 0, h * (.3 + t * .66))); o.rotation.y = k * 1.3; g.add(o);
   }
+  m.side = T.DoubleSide; return g;
 }
 
 function person(girl) {
@@ -231,12 +266,62 @@ function person(girl) {
   for (const s of [-1, 1]) { const e = mesh(G.ball, M.ink, .075 * s, .01, .2); e.scale.set(.024, .034, .015); head.add(e); const c = mesh(G.ball, mat(0xff9d9d, { roughness: 1 }), .125 * s, -.05, .175); c.scale.set(.035, .022, .015); head.add(c); }
   g.scale.setScalar(1.12); night.add(g); return { g, legs, arms, head };
 }
-const girl = person(true), boy = person(false);
+const girl = person(true), boy = person(false); // modellar yuklanguncha (yoki yuklanmasa) turadigan soddalari
+
+/* ---------- haqiqiy odam modellari (Microsoft Rocketbox, MIT) ---------- */
+const CM = .0092; // 1 sm = sahna birligi
+const qA = new T.Quaternion(), qB = new T.Quaternion(), vA = new T.Vector3(), vB = new T.Vector3(), vC = new T.Vector3(), vD = new T.Vector3(), vE = new T.Vector3();
+function turn(bone, dq) { bone.getWorldQuaternion(qA).premultiply(dq); bone.parent.getWorldQuaternion(qB).invert(); bone.quaternion.copy(qB.multiply(qA)); bone.updateWorldMatrix(false, true); }
+const aim = new T.Quaternion();
+function reach(h, side, target, pole, w) { // qo'lni nishonga cho'zish (ikki bo'g'imli IK)
+  if (w <= 0) return; const up = h.b[side + '_UpperArm'], fo = h.b[side + '_Forearm'], ha = h.b[side + '_Hand'], keep = [up.quaternion.clone(), fo.quaternion.clone()];
+  const a = up.getWorldPosition(vA), b = fo.getWorldPosition(vB), c = ha.getWorldPosition(vC), l1 = a.distanceTo(b), l2 = b.distanceTo(c), dir = vD.copy(target).sub(a), d = Math.min(dir.length(), (l1 + l2) * .995); dir.normalize();
+  const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)), n = vE.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize();
+  const el = a.clone().addScaledVector(dir, x).addScaledVector(n, y);
+  turn(up, aim.setFromUnitVectors(b.clone().sub(a).normalize(), el.clone().sub(a).normalize()));
+  const b2 = fo.getWorldPosition(new T.Vector3()), c2 = ha.getWorldPosition(new T.Vector3()), end = a.clone().addScaledVector(dir, d);
+  turn(fo, aim.setFromUnitVectors(c2.sub(b2).normalize(), end.sub(b2).normalize()));
+  up.quaternion.copy(keep[0].slerp(up.quaternion, w)); fo.quaternion.copy(keep[1].slerp(fo.quaternion, w)); up.updateWorldMatrix(false, true);
+}
+const tex = new T.TextureLoader(), pic = (u, srgb) => tex.loadAsync(u).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; });
+async function human(who, stride) {
+  const [g, bc, bn, hc, hn, oc] = await Promise.all([new GLTFLoader().loadAsync(`models/${who}.glb`), pic(`models/${who}_body_color.webp`, 1), pic(`models/${who}_body_normal.webp`), pic(`models/${who}_head_color.webp`, 1), pic(`models/${who}_head_normal.webp`), pic(`models/${who}_opacity_color.webp`, 1)]);
+  const M3 = { body: mat(0xffffff, { map: bc, normalMap: bn, roughness: .82 }), head: mat(0xffffff, { map: hc, normalMap: hn, roughness: .58 }), opacity: mat(0xffffff, { map: oc, roughness: .6, alphaTest: .35, side: T.DoubleSide }) };
+  const root = new T.Group(), b = {}, faces = []; g.scene.scale.multiplyScalar(CM); root.add(g.scene);
+  g.scene.traverse(o => { if (o.isBone) b[o.name.replace('Bip01_', '')] = o; if (o.isMesh) { o.material = M3[o.material.name]; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.morphTargetInfluences) faces.push(o); } });
+  const mix = new T.AnimationMixer(g.scene), act = {}; for (const c of g.animations) { act[c.name] = mix.clipAction(c); act[c.name].play(); }
+  return { root, b, faces, mix, act, stride: stride * CM, dist: 0, x: null, w: 0, blink: rnd(1, 3) };
+}
+let couple = null;
+function warm(scene) { // shader va teksturalarni oldindan tayyorlash: sahna ochilganda qotmasin
+  const rt = new T.WebGLRenderTarget(16, 16), c = new T.PerspectiveCamera(60, 1, .1, 200); c.position.set(0, 2.5, 9); c.lookAt(0, 2.4, 0);
+  R.compileAsync(scene, c).catch(() => {}).then(() => { scene.traverse(o => o.isMesh && [].concat(o.material).forEach(m => { for (const k of ['map', 'normalMap']) if (m[k] && m[k].image) R.initTexture(m[k]); })); R.setRenderTarget(rt); R.render(scene, c); R.setRenderTarget(null); rt.dispose(); });
+}
+const loadCouple = () => Promise.all([human('girl', 129.67), human('boy', 108.6)]).then(([a, b]) => { couple = [a, b]; night.add(a.root, b.root); girl.g.visible = boy.g.visible = false; warm(night); }).catch(e => console.warn('Modellar yuklanmadi, sodda figuralar qoladi', e));
+const Y = new T.Vector3(0, 1, 0), hold = new T.Vector3(), pole = new T.Vector3(), nod = new T.Quaternion();
+function animateCouple(t, dt, q) {
+  couple.forEach((h, i) => {
+    const s = i ? -1 : 1, x = ((parseFloat(el(i ? 'boy' : 'girl').style.left) || 50) / 100 * 440 - 220) / 40;
+    const moved = h.x === null || Math.abs(x - h.x) > .5 ? 0 : Math.abs(x - h.x); h.x = x; h.dist += moved;
+    h.w += (clamp(moved / Math.max(dt, .001) / .45, 0, 1) - h.w) * Math.min(1, dt * 7);
+    const W = h.act.walk, I = h.act.idle; W.time = (h.dist / h.stride % 1) * W.getClip().duration; I.time = (t * .85 + i * 1.1) % I.getClip().duration; // oyoq sirpanmasligi uchun qadam masofaga bog'langan
+    W.setEffectiveWeight(Math.max(.0001, h.w)); I.setEffectiveWeight(Math.max(.0001, 1 - h.w)); h.mix.update(0);
+    const near = smooth(q / 1.4); h.root.position.set(x, deck(x), 0); h.root.rotation.y = s * (Math.PI / 2 - .5 * near); h.root.updateMatrixWorld(true);
+    // qo'l ushlashish
+    const g = smooth((q - .5) / 1.3), sway = Math.sin(t * .9) * .02 * calm;
+    if (g > 0) for (const side of ['L', 'R']) { const z = (side === 'L' ? -1 : 1) * s * .13 + .06; hold.set(-s * .055 + sway, deck(0) + .93 + Math.sin(t * 1.4) * .008, z); pole.set(-s * .35, -1, Math.sign(z - .06) * .55); reach(h, side, hold, pole, g); }
+    // bir-biriga qarash: qiz biroz yuqoriga, yigit pastga
+    const right = vA.set(0, 0, s); turn(h.b.Head, nod.setFromAxisAngle(right, near * (i ? -.09 : .1) + Math.sin(t * .7 + i) * .02)); turn(h.b.Head, nod.setFromAxisAngle(Y, near * (s * .02 + Math.sin(t * .5 + i * 2) * .05)));
+    // mimika
+    h.blink -= dt; if (h.blink < -.16) h.blink = rnd(2, 5); const lid = h.blink < 0 ? Math.sin(-h.blink / .16 * Math.PI) : 0, smile = .3 + 1.3 * smooth((q - .6) / 1.5);
+    for (const f of h.faces) { const d = f.morphTargetDictionary, m = f.morphTargetInfluences; m[d.blinkL] = m[d.blinkR] = lid; m[d.smileL] = smile; m[d.smileR] = smile * .92; m[d.cheekL] = m[d.cheekR] = smile * .6; m[d.brow] = .7 * smooth((q - .3) / 1); }
+  });
+}
 
 /* chizilib boruvchi neon yurak */
 const loopPts = heartShape().getSpacedPoints(120).map(p => new T.Vector3(p.x * 1.75, p.y * 1.42, 0)); loopPts.pop();
-const neonG = new T.TubeGeometry(new T.CatmullRomCurve3(loopPts, true), 220, .055, 8, true), neonN = neonG.index.count;
-const neon = new T.Group(); neon.position.set(0, 3.05, -.35); night.add(neon);
+const neonG = new T.TubeGeometry(new T.CatmullRomCurve3(loopPts, true), 220, .034, 8, true), neonN = neonG.index.count;
+const neon = new T.Group(); neon.position.set(0, 3.0, -.5); night.add(neon);
 const neonLine = new T.Mesh(neonG, new T.MeshBasicMaterial({ color: 0xff8bbd })); neon.add(neonLine);
 const neonFill = new T.Mesh(new T.ShapeGeometry(heartShape(), 20), new T.MeshBasicMaterial({ color: 0xff5e9c, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); neonFill.scale.set(1.75, 1.42, 1); neonFill.position.z = -.05; neon.add(neonFill);
 const neonHalo = glow(0xff5e9c, 6, 0); neonHalo.position.z = -.3; neon.add(neonHalo);
@@ -336,22 +421,23 @@ function drawDay(t, dt, id) {
 }
 const falling = new Set();
 
+let push = 0;
 function drawNight(t, dt) {
+  if (since === 0) push = 0;
   const r = el('bscene').getBoundingClientRect(), up = 11.4 / Math.max(120, r.width), d = VH * up / (2 * Math.tan(FOV * Math.PI / 360));
-  const zoom = 1 + .55 * (1 - smooth(since / 3.4)), a = (Math.sin(t * .22) * .2 * calm + sx * .28) + (1 - smooth(since / 3.4)) * -.5;
-  cam.position.set(Math.sin(a) * d * zoom, 1.4 + d * .13 * zoom - sy * .8, Math.cos(a) * d * zoom); cam.lookAt(0, 1.55, 0);
+  const met = el('bridge').classList.contains('drawn'); push += ((met ? 1 : 0) - push) * Math.min(1, dt * 1.1);
+  const zoom = (1 + .4 * (1 - smooth(since / 3.4))) * (1 - .66 * push), a = (Math.sin(t * .22) * .2 * calm + sx * .28) + (1 - smooth(since / 3.4)) * -.5;
+  const ly = 1.55 + 1 * push; cam.position.set(Math.sin(a) * d * zoom, ly + d * (.12 - .09 * push) * zoom - sy * .5, Math.cos(a) * d * zoom); cam.lookAt(0, ly, 0);
   cam.setViewOffset(VW, VH, VW / 2 - (r.left + r.width / 2), VH / 2 - (r.top + r.height / 2), VW, VH);
   night.fog.near = d + 8; night.fog.far = d + 46;
 
-  for (let i = 0; i < waterY.count; i++) { const x = waterY.getX(i), z = waterY.getZ(i); waterY.setY(i, Math.sin(x * .9 + t * 1.1) * .06 + Math.sin(z * 1.3 + t * .8 + x * .4) * .06); }
-  waterY.needsUpdate = true; waterG.computeVertexNormals();
-  for (const g of glints) { const k = g.userData; g.scale.x = k.w * (1 + .5 * Math.sin(t * 2 + k.p)); g.material.opacity = .3 + .25 * Math.sin(t * 2.4 + k.p); }
+  water.material.uniforms.time.value = t * .35; fairy.material.opacity = .75 + .25 * Math.sin(t * 1.8);
   moon.userData.ball.rotation.y = t * .05; nightStars.material.opacity = .8 + .2 * Math.sin(t * 2);
   lamps.forEach((l, i) => { const f = 1 + .12 * Math.sin(t * 7 + i * 2) * calm; l.pl.intensity = 9 * f; l.g.scale.setScalar(2 * f); });
 
   const walking = el('bscene').classList.contains('walking'), drawn = el('bridge').classList.contains('drawn');
   if (!drawn) drawnAt = t; const q = drawn ? t - drawnAt : 0;
-  for (const [p, id, s] of [[girl, 'girl', 1], [boy, 'boy', -1]]) {
+  if (couple) animateCouple(t, dt, q); else for (const [p, id, s] of [[girl, 'girl', 1], [boy, 'boy', -1]]) {
     const x = ((parseFloat(el(id).style.left) || 50) / 100 * 440 - 220) / 40, w = Math.sin(t * 9 + (s > 0 ? 0 : 1));
     p.g.position.set(x, deck(x) + (walking ? Math.abs(w) * .05 : 0), 0);
     p.g.rotation.y = s * (1.45 - .55 * smooth(q / 1.2)); // uchrashgach biroz bizga burilishadi
@@ -362,7 +448,7 @@ function drawNight(t, dt) {
   const pr = smooth(q / 2); neonG.setDrawRange(0, Math.floor(neonN * pr / 6) * 6); neonLine.visible = pr > 0;
   const f = smooth((q - 2) / 1); neonFill.material.opacity = .26 * f; neonHalo.material.opacity = .15 * pr + .3 * f;
   pen.material.opacity = pr > 0 && pr < 1 ? 1 : 0; if (pr < 1) pen.position.copy(loopPts[Math.floor(pr * (loopPts.length - 1))]);
-  neon.scale.setScalar(1 + f * .035 * Math.sin(t * 4.5)); neon.rotation.y = f * Math.sin(t * .8) * .18 * calm;
+  neon.scale.setScalar(.8 * (1 + f * .035 * Math.sin(t * 4.5))); neon.rotation.y = f * Math.sin(t * .8) * .18 * calm;
   R.render(night, cam);
 }
 
@@ -465,7 +551,7 @@ function frame(now) {
   sx += (px * calm - sx) * Math.min(1, dt * 4); sy += (py * calm - sy) * Math.min(1, dt * 4);
   if (id === 'gift') drawGarden(t, dt); else if (id === 'bridge') drawNight(t, dt); else if (id === 'congrats') drawSpace(t, dt); else drawDay(t, dt, id);
   // sekin telefonda aniqlikni pasaytiramiz
-  if (raw < .2) { slow += raw; if (++frames === 90) { if (slow / 90 > .024 && dpr > 1) { dpr = Math.max(1, dpr * .75); resize(); } slow = frames = 0; } }
+  if (raw < .1 && since > 2.5) { slow += raw; if (++frames === 90) { if (slow / 90 > .027 && dpr > 1.25) { dpr = Math.max(1.25, dpr * .8); resize(); } slow = frames = 0; } }
 }
 
 /* menyu kartalari kursorga qarab og'adi */
@@ -479,3 +565,4 @@ document.body.prepend(canvas); resize();
 drawDay(0, 0, 'start'); // xato bo'lsa shu yerda to'xtaydi va 2D ko'rinish qoladi
 document.body.classList.add('three');
 requestAnimationFrame(frame);
+setTimeout(() => { loadCouple(); warm(space); }, 400);
