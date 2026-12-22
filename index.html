@@ -196,13 +196,13 @@
   .piece.snap{animation:snapfx .45s ease}
   @keyframes snapfx{40%{filter:brightness(1.6) drop-shadow(0 0 10px #fff)}}
   .pover{position:absolute;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    background:rgba(255,240,246,.92);backdrop-filter:blur(3px);border-radius:6px;padding:12px;text-align:center}
+    background:rgba(255,240,246,.92);border-radius:6px;padding:12px;text-align:center}
   .pover.on{display:flex;animation:fadein .4s ease}
   .pover h2{font-size:1.6rem;color:var(--p2)}
   .pover .stars{font-size:1.8rem;letter-spacing:4px}
   .pover .btn{margin-top:6px;padding:10px 20px;font-size:.98rem}
   .pover .prow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-  .pover.win{top:auto;padding:30px 8px 10px;backdrop-filter:none;border-radius:0 0 6px 6px;
+  .pover.win{top:auto;padding:30px 8px 10px;border-radius:0 0 6px 6px;
     background:linear-gradient(180deg,rgba(255,240,246,0),rgba(255,240,246,.93) 28%,rgba(255,240,246,.97))}
   .pover.win h2{font-size:1.25rem}.pover.win .stars{font-size:1.35rem}.pover.win #poEmo{display:none}
   .pover.win .newrec{font-size:1rem;margin-top:0}.pover.win .btn{padding:8px 16px;font-size:.92rem}
@@ -304,7 +304,7 @@
   #boot.off{opacity:0;pointer-events:none}
   #boot svg{width:84px;animation:hbeat 1.1s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(226,62,126,.35))}
   .pausebtn{pointer-events:auto;cursor:pointer;font-family:inherit;min-width:44px;min-height:34px}
-  #pauseBox{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,235,243,.82);backdrop-filter:blur(5px)}
+  #pauseBox{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,235,243,.82);}
   #pauseBox.on{display:flex;animation:fadein .25s ease}
   #install{display:none}
   #install.on{display:inline-block}
@@ -336,7 +336,7 @@
   .three .screen h1,.screen h1{text-shadow:0 1px 0 rgba(255,255,255,.75),0 0 22px rgba(255,240,240,.95),0 10px 26px rgba(150,20,70,.28)}
   .sub,.howto,.hint,.stat span,.mcard small,.plbl{font-weight:700}
   .sub{font-size:clamp(1.2rem,5vw,1.55rem);opacity:1;text-shadow:0 0 14px rgba(255,245,245,.95);line-height:1.25}
-  .howto,.stat,.mcard,.btn.ghost{background:linear-gradient(150deg,rgba(255,255,255,.74),rgba(255,236,240,.5));border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 18px 40px rgba(130,25,65,.2),inset 0 0 0 1px rgba(217,160,90,.28)}
+  .howto,.stat,.mcard,.btn.ghost{background:linear-gradient(150deg,rgba(255,252,251,.86),rgba(255,236,240,.74));border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 40px rgba(130,25,65,.2),inset 0 0 0 1px rgba(217,160,90,.28)}
   .howto{border-radius:24px;padding:16px 20px;font-size:1.13rem;line-height:1.38;max-width:390px}
   .btn,.askbtn{font-family:var(--ital);font-style:italic;font-weight:600;letter-spacing:.01em;border:1px solid rgba(255,214,170,.65);text-shadow:0 1px 2px rgba(70,0,25,.45);
     background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 46%),linear-gradient(135deg,#d92d5f,#97103a 70%,#7d0b30);box-shadow:0 14px 28px rgba(130,10,50,.38),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 14px rgba(70,0,25,.35)}
@@ -349,13 +349,13 @@
   .mcard{border-radius:26px;font-size:1.06rem}.mcard:active{box-shadow:0 8px 18px rgba(130,25,65,.22)}
   .mcard b,.stat b{font-family:var(--ital);font-style:italic;font-weight:600;color:var(--rose)}
   .mcard small{font-size:1.02rem;opacity:.95}.stat span{font-size:.98rem;opacity:.95}.stat{border-radius:20px}
-  .mute,.chip,.scorechip,.jbtn,.ptimer,.gfskip{background:rgba(255,250,250,.72);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 6px 16px rgba(130,25,65,.18);font-weight:700}
+  .mute,.chip,.scorechip,.jbtn,.ptimer,.gfskip{background:rgba(255,250,250,.72);border:1px solid rgba(255,255,255,.9);color:var(--ink);box-shadow:0 6px 16px rgba(130,25,65,.18);font-weight:700}
   .scorechip{color:var(--rose);font-size:1.3rem}.chip{font-size:1.1rem}.lvlchip{background:linear-gradient(135deg,#f7dcae,#d9a05a);color:#53290a}
   .meterwrap{background:rgba(255,250,250,.5);border:1px solid rgba(255,255,255,.9);height:14px}.meter{background:linear-gradient(90deg,#f0b9a0,#d92d5f,#97103a)}
   .newrec{font-size:2.3rem;color:#a8691d;text-shadow:0 0 16px #fff}.cheer{font-size:3.4rem;color:var(--rose);text-shadow:0 0 18px #fff,0 0 34px #fff}
   .pop{font-size:1.6rem;color:var(--rose)}.combo{font-size:1.25rem;color:var(--rose);text-shadow:0 0 10px #fff}.hint{font-size:1.15rem;opacity:1;text-shadow:0 0 12px #fff}
   .jhud .jt{font-size:1.9rem;color:var(--rose)}.pover h2{font-size:2.6rem}.pover.win h2{font-size:2rem}.plbl{font-size:1.1rem}.tbar i{background:linear-gradient(90deg,#97103a,#e8b27a)}
-  #pauseBox{background:rgba(255,232,236,.55);backdrop-filter:blur(16px)}
+  #pauseBox{background:rgba(255,232,236,.9);}
   .three #bridge h1{font-size:clamp(2.4rem,10.5vw,4.2rem)!important;color:#ffe9e2;text-shadow:0 0 22px rgba(255,150,180,.75),0 3px 14px rgba(20,5,40,.9)}
   #bridge .sub,#congrats .sub{color:#fff1ee;font-size:clamp(1.2rem,4.8vw,1.5rem)}
   .ctitle span{font-size:clamp(2.5rem,12.5vw,5.4rem);margin:0 -.01em;text-shadow:0 0 18px rgba(255,190,130,.75),0 0 34px rgba(255,94,130,.7)!important}
@@ -363,7 +363,7 @@
   .gfhint small{font-family:var(--ital);font-style:italic;font-weight:500;font-size:.42em;opacity:1;color:#7c2a48;margin-top:12px;animation:tapme 1.8s ease-in-out infinite}
   @keyframes tapme{50%{opacity:.5;transform:translateY(3px)}}
   .three .gfbox{animation:none;width:min(50vw,34vh,270px)}
-  .gfmsg{color:#521a31;font-weight:700;font-size:clamp(1.12rem,4.5vw,1.5rem)!important;line-height:1.26!important;padding:12px 20px 18px;border-radius:26px;background:linear-gradient(160deg,rgba(255,252,247,.86),rgba(255,236,236,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(90,20,50,.28),inset 0 0 0 1px rgba(217,160,90,.45)}
+  .gfmsg{color:#521a31;font-weight:700;font-size:clamp(1.12rem,4.5vw,1.5rem)!important;line-height:1.26!important;padding:12px 20px 18px;border-radius:26px;background:linear-gradient(160deg,rgba(255,252,247,.93),rgba(255,236,236,.86));box-shadow:0 20px 50px rgba(90,20,50,.28),inset 0 0 0 1px rgba(217,160,90,.45)}
   .gfmsg h2{color:var(--rose);font-size:clamp(2.7rem,11vw,4.4rem)!important;text-shadow:none}
   @media (orientation:portrait) and (max-width:600px){.gfmsg{font-size:clamp(1rem,4.3vw,1.35rem)!important;line-height:1.2!important}.gfmsg h2{font-size:2.5rem!important;margin-bottom:2px}.gfmsg .btn{margin-top:8px}}
   .gfcur{background:var(--rose)}
@@ -384,7 +384,7 @@
     if(hit){f.append(t.slice(i));n.replaceWith(f)}}
   const walk=n=>{if(n.nodeType===3){if(!n.data.endsWith('\u2060'))fix(n)}else if(n.nodeType===1){const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)}};
   new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?walk(m.target):m.addedNodes.forEach(walk))).observe(document.body,{childList:true,characterData:true,subtree:true});
-  addEventListener('load',()=>HAS.forEach(c=>{new Image().src='em/'+c+'.webp'}));
+  addEventListener('load',()=>setTimeout(()=>HAS.forEach(c=>{new Image().src='em/'+c+'.webp'}),4000));
 })();
 </script>
 <div id="boot"><svg viewBox="0 0 100 92" aria-label="Yuklanmoqda"><path d="M50 90 C18 68 0 50 0 28 C0 11 13 0 28 0 C39 0 46 6 50 14 C54 6 61 0 72 0 C87 0 100 11 100 28 C100 50 82 68 50 90Z" fill="#ff5e9c"/></svg></div>
@@ -1154,7 +1154,7 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
 (function(){const b=$('boot'),off=()=>{b.classList.add('off');setTimeout(()=>b.remove(),600);mo.disconnect()};
   const mo=new MutationObserver(()=>{if(document.body.classList.contains('three'))off()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(off,14000);window.no3d=off})();
 /* ilova: internetsiz ishlash va telefonga o'rnatish */
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),5000));
 let askInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;$('install').classList.add('on')});
 $('install').onclick=async()=>{if(!askInstall)return;tone(680);askInstall.prompt();await askInstall.userChoice;askInstall=null;$('install').classList.remove('on')};
 addEventListener('appinstalled',()=>$('install').classList.remove('on'));

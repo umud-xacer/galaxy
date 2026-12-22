@@ -19,12 +19,13 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1;
 const canvas = document.createElement('canvas');
 canvas.id = 'gl';
 const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NeutralToneMapping;
+R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = T.NeutralToneMapping;
 const cam = new T.PerspectiveCamera(FOV, 1, .1, 200);
-let VW = 1, VH = 1, dpr = Math.min(2, devicePixelRatio || 1);
+let VW = 1, VH = 1, quality = 1, dpr = 1;
+const BUDGET = 1.5e6; // chiziladigan piksellar chegarasi: katta Retina ekranda ham videokarta ulgursin
 function resize() {
   VW = innerWidth; VH = innerHeight;
-  R.setPixelRatio(dpr); R.setSize(VW, VH, false);
+  dpr = Math.max(.7, Math.min(2, devicePixelRatio || 1, Math.sqrt(BUDGET / (VW * VH))) * quality); R.setPixelRatio(dpr); R.setSize(VW, VH, false);
   cam.aspect = VW / VH; cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -234,7 +235,7 @@ const ripples = (() => {
   x.putImageData(d, 0, 0); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
 })();
 const water = new Water(new T.PlaneGeometry(160, 160), { textureWidth: 512, textureHeight: 512, waterNormals: ripples, sunDirection: new T.Vector3(.35, 4.5, -15).normalize(), sunColor: 0xffe6b0, waterColor: 0x0b1440, distortionScale: .7, fog: true });
-water.rotation.x = -Math.PI / 2; water.position.set(0, -.5, 0); water.material.uniforms.size.value = 5; night.add(water);
+water.rotation.x = -Math.PI / 2; water.position.set(0, -.5, 0); water.material.uniforms.size.value = 5; { const mirror = water.onBeforeRender; let n = 0; water.onBeforeRender = (...a) => { if (n++ % 2 === 0) mirror(...a); }; } night.add(water);
 
 const deck = x => 1.5 * (1 - (x / 4.5) ** 2);         // SVG dagi yoyning o'zi, 1 birlik = 40 SVG px
 function woodTexture() { // yog'och tolalari
@@ -319,11 +320,20 @@ async function human(who, stride) {
   return { root, b, faces, mix, act, stride: stride * CM, dist: 0, x: null, w: 0, blink: rnd(1, 3) };
 }
 let couple = null;
-function warm(scene) { // shader va teksturalarni oldindan tayyorlash: sahna ochilganda qotmasin
-  const rt = new T.WebGLRenderTarget(16, 16), c = new T.PerspectiveCamera(60, 1, .1, 200); c.position.set(0, 2.5, 9); c.lookAt(0, 2.4, 0);
-  R.compileAsync(scene, c).catch(() => {}).then(() => { scene.traverse(o => o.isMesh && [].concat(o.material).forEach(m => { for (const k of ['map', 'normalMap']) if (m[k] && m[k].image) R.initTexture(m[k]); })); R.setRenderTarget(rt); R.render(scene, c); R.setRenderTarget(null); rt.dispose(); });
+const pause = ms => new Promise(r => setTimeout(r, ms));
+let warming = 0;
+async function warm(scene, gap, reflect) { // shader va teksturalarni oldindan, bo'lib-bo'lib tayyorlash: sahna ochilganda qotmasin
+  warming++; const c = new T.PerspectiveCamera(60, 1, .1, 200), seen = new Set(); c.position.set(0, 2.5, 9); c.lookAt(0, 2.4, 0);
+  scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k] && m[k].image) seen.add(m[k]); });
+  const jobs = [R.compileAsync(scene, c)];
+  if (reflect) { const rt = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType }); R.setRenderTarget(rt); jobs.push(R.compileAsync(scene, c)); R.setRenderTarget(null); } // suvdagi aks boshqa shader variantini ishlatadi
+  await Promise.all(jobs).catch(() => {});
+  for (const t of seen) { R.initTexture(t); if (gap) await pause(gap); }
+  await new Promise(requestAnimationFrame); // ekranning o'ziga, 1 piksel ichida: haqiqiy shader va geometriya tayyor bo'ladi
+  R.setScissor(0, 0, 1, 1); R.setScissorTest(true); R.shadowMap.needsUpdate = true; try { R.render(scene, c); } finally { R.setScissorTest(false); }
+  warming--; if (gap) await pause(gap * 2);
 }
-const loadCouple = () => Promise.all([human('girl', 129.67), human('boy', 108.6)]).then(([a, b]) => { couple = [a, b]; night.add(a.root, b.root); girl.g.visible = boy.g.visible = false; warm(night); }).catch(e => console.warn('Modellar yuklanmadi, sodda figuralar qoladi', e));
+const loadCouple = () => Promise.all([human('girl', 129.67), human('boy', 108.6)]).then(([a, b]) => { couple = [a, b]; night.add(a.root, b.root); girl.g.visible = boy.g.visible = false; }).catch(e => console.warn('Modellar yuklanmadi, sodda figuralar qoladi', e));
 const Y = new T.Vector3(0, 1, 0), hold = new T.Vector3(), pole = new T.Vector3(), nod = new T.Quaternion();
 function animateCouple(t, dt, q) {
   couple.forEach((h, i) => {
@@ -471,7 +481,7 @@ function drawNight(t, dt) {
   const f = smooth((q - 2) / 1); neonFill.material.opacity = .26 * f; neonHalo.material.opacity = .15 * pr + .3 * f;
   pen.material.opacity = pr > 0 && pr < 1 ? 1 : 0; if (pr < 1) pen.position.copy(loopPts[Math.floor(pr * (loopPts.length - 1))]);
   neon.scale.setScalar(.8 * (1 + f * .035 * Math.sin(t * 4.5))); neon.rotation.y = f * Math.sin(t * .8) * .18 * calm;
-  R.render(night, cam);
+  R.shadowMap.needsUpdate = tick % 3 === 0; R.render(night, cam);
 }
 
 function drawSpace(t, dt) {
@@ -527,7 +537,7 @@ const desk = new T.Scene(); desk.environment = skyEnv; desk.environmentIntensity
   const fade = document.createElement('canvas'); fade.width = 4; fade.height = 128; const x = fade.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#000'); g.addColorStop(.09, '#fff'); x.fillStyle = g; x.fillRect(0, 0, 4, 128);
   const top = new T.Mesh(new T.PlaneGeometry(16, 9), mat(0xe6dcd2, { map: F.wood, normalMap: F.woodN, roughness: .6, alphaMap: new T.CanvasTexture(fade), transparent: true })); top.rotation.x = -Math.PI / 2; top.position.set(0, -.47, 2.7); top.receiveShadow = true; desk.add(top);
 }
-const bokehs = []; for (let i = 0; i < 26; i++) { const p = glow([0xffd9b0, 0xffb3c8, 0xfff0e0][i % 3], rnd(.35, 1.1), rnd(.12, .32)); p.position.set(rnd(-6, 6), rnd(1, 4.6), rnd(-6, -3)); p.userData = { o: p.material.opacity, ph: rnd(0, 6) }; bokehs.push(p); desk.add(p); }
+const bokehs = []; for (let i = 0; i < 14; i++) { const p = glow([0xffd9b0, 0xffb3c8, 0xfff0e0][i % 3], rnd(.35, 1.1), rnd(.12, .32)); p.position.set(rnd(-6, 6), rnd(1, 4.6), rnd(-6, -3)); p.userData = { o: p.material.opacity, ph: rnd(0, 6) }; bokehs.push(p); desk.add(p); }
 const gift = new T.Group(); desk.add(gift);
 const giftLid = new T.Group(), giftGlow = glow(0xfff0d8, 1, 0);
 {
@@ -597,7 +607,7 @@ function drawGift(t, dt, box, q) { // stol sahnasi: kamera biroz tepadan qaraydi
     p.ph += dt * 1.6; if (p.up) { p.vy -= 2.4 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += Math.max(p.vy, -.3) * dt; } else { p.y -= p.v * dt; p.x += Math.sin(p.ph) * .12 * dt; if (p.y < -.44) { p.y = 3; p.x = rnd(-3, 3); } }
     tmp.position.set(p.x, p.y, p.z); tmp.rotation.set(p.ph, p.ph * .6, p.ph * .3); tmp.scale.setScalar(p.s); tmp.updateMatrix(); drizzle.setMatrixAt(i, tmp.matrix);
   }); drizzle.instanceMatrix.needsUpdate = true;
-  R.render(desk, cam);
+  R.shadowMap.needsUpdate = tick % 2 === 0; R.render(desk, cam);
 }
 function drawGarden(t, dt) {
   const u = VIEW_H / VH, box = el('gfBox'), opened = box.classList.contains('open');
@@ -628,10 +638,10 @@ function drawGarden(t, dt) {
   R.render(garden, cam);
 }
 
-let prev = performance.now(), slow = 0, frames = 0, dead = false;
+let prev = performance.now(); const laps = []; let dead = false, tick = 0, before = 0, futile = 0;
 function frame(now) {
   if (dead) return; requestAnimationFrame(frame);
-  const raw = (now - prev) / 1000, dt = Math.min(.05, raw); prev = now; const t = now / 1000;
+  const raw = (now - prev) / 1000, dt = Math.min(.05, raw); prev = now; tick++; const t = now / 1000;
   const act = document.querySelector('.screen.active'), id = act ? act.id : 'start';
   if (id !== screenId) {
     const kind = k => k === 'bridge' || k === 'congrats' || k === 'gift' ? k : 'day';
@@ -640,8 +650,13 @@ function frame(now) {
   } else since += dt;
   sx += (px * calm - sx) * Math.min(1, dt * 4); sy += (py * calm - sy) * Math.min(1, dt * 4);
   if (id === 'gift') drawGarden(t, dt); else if (id === 'bridge') drawNight(t, dt); else if (id === 'congrats') drawSpace(t, dt); else drawDay(t, dt, id);
-  // sekin telefonda aniqlikni pasaytiramiz
-  if (raw < .1 && since > 2.5) { slow += raw; if (++frames === 90) { if (slow / 90 > .027 && dpr > 1.25) { dpr = Math.max(1.25, dpr * .8); resize(); } slow = frames = 0; } }
+  // ulgurmasa, aniqlik pasayadi. O'rtacha emas, mediana: bir martalik to'xtalish aybdor emas.
+  // Pasaytirish foyda bermasa (batareya tejash rejimi 30 kadr bersa), aniqlik qaytariladi
+  if (warming || since < .8) laps.length = 0; else if (laps.push(raw) === 45) {
+    const mid = laps.sort((a, b) => a - b)[22]; laps.length = 0;
+    if (before && mid > before * .93) { if (++futile === 2) { quality = Math.min(1, quality / .64); resize(); } } else if (before) futile = 0;
+    before = 0; if (mid > .0205 && futile < 2 && dpr * .8 > (VW < 700 ? 1.1 : .75)) { before = mid; quality *= .8; resize(); }
+  }
 }
 
 /* menyu kartalari kursorga qarab og'adi */
@@ -653,6 +668,7 @@ document.querySelectorAll('.mcard').forEach(c => {
 canvas.addEventListener('webglcontextlost', () => { dead = true; document.body.classList.remove('three'); canvas.remove(); });
 document.body.prepend(canvas); resize();
 drawDay(0, 0, 'start'); // xato bo'lsa shu yerda to'xtaydi va 2D ko'rinish qoladi
+await warm(desk); await warm(garden); await warm(day); // yuklanish ekrani ortida
 document.body.classList.add('three');
-requestAnimationFrame(frame);
-setTimeout(() => { loadCouple(); warm(space); warm(garden); }, 400);
+prev = performance.now(); requestAnimationFrame(frame);
+(async () => { await pause(1200); await loadCouple(); await warm(night, 40, true); await warm(space, 40); })();
