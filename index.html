@@ -6,7 +6,7 @@
 <title>Umida · Yuraklarni ushla 💘</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{--p1:#ff8bbd;--p2:#ff5e9c;--yellow:#ffd36e;--ink:#7a3356}
@@ -248,6 +248,38 @@
 
   .mute{position:fixed;right:14px;bottom:14px;z-index:9;width:46px;height:46px;border-radius:50%;border:2px solid #ffb9d4;
     background:rgba(255,255,255,.8);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+  /* ====== 🎁 SOVG'A + SEVGI DARAXTI (gf- prefiksi: nom to'qnashuvi bo'lmasin) ====== */
+  #gift{background:radial-gradient(ellipse at 50% 35%,#fffafc 0%,#ffe9f1 45%,#ffd3e3 100%);padding:0;overflow:hidden;touch-action:none}
+  #gfCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .gfstage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+  .gfstage.gone{opacity:0;pointer-events:none}
+  .gfhint{font-size:clamp(1.15rem,4.8vw,1.5rem);font-weight:600;color:#b03a6c;margin-bottom:34px;padding:0 20px;text-shadow:0 2px 0 #fff}
+  .gfhint small{display:block;font-weight:500;font-size:.8em;opacity:.75;margin-top:6px}
+  .gfbox{position:relative;width:min(46vw,190px);aspect-ratio:1/1;cursor:pointer;animation:gfwob 2.2s ease-in-out infinite;filter:drop-shadow(0 18px 22px rgba(214,60,120,.35))}
+  @keyframes gfwob{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-4deg) translateY(-6px)}40%{transform:rotate(4deg) translateY(-10px)}60%{transform:rotate(-2deg)}}
+  .gfbody{position:absolute;left:6%;right:6%;bottom:0;height:68%;border-radius:10px;background:linear-gradient(160deg,#ff8fb8,#ff4d8d 60%,#e8336f)}
+  .gfbody:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:linear-gradient(90deg,#ffe28a,#ffc94d,#ffe28a)}
+  .gflid{position:absolute;left:0;right:0;top:18%;height:22%;border-radius:10px;background:linear-gradient(160deg,#ffa3c6,#ff5e9c);z-index:2;transform-origin:20% 100%}
+  .gflid:before{content:'';position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:linear-gradient(90deg,#ffe28a,#ffc94d,#ffe28a)}
+  .gfbow{position:absolute;left:50%;bottom:86%;width:62%;height:auto;transform:translateX(-50%)}
+  .gfbox.open{animation:none}
+  .gfbox.open .gflid{animation:gflid 1s cubic-bezier(.3,.7,.3,1) forwards}
+  @keyframes gflid{to{transform:translate(40%,-260%) rotate(38deg);opacity:0}}
+  .gfbox.open .gfbody{animation:gfsink 1.1s .5s ease-in forwards}
+  @keyframes gfsink{to{transform:translateY(30%) scale(.6);opacity:0}}
+  .gfglow{position:absolute;left:50%;top:48%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 60px 40px rgba(255,255,255,.9),0 0 120px 80px rgba(255,150,190,.6);opacity:0}
+  .gfbox.open .gfglow{animation:gfglow 1.3s ease-out forwards}
+  @keyframes gfglow{30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+  .gfmsg{position:absolute;overflow-y:auto;touch-action:pan-y;color:#8c2d55;text-align:left;font-size:clamp(1rem,3.9vw,1.25rem);line-height:1.5;font-weight:500;pointer-events:auto}
+  .gfmsg h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.6rem,11vw,4rem);color:#e2457f;line-height:1;margin-bottom:6px;text-shadow:0 3px 10px rgba(255,94,156,.25)}
+  .gfmsg p{min-height:1.5em}
+  .gfcur{display:inline-block;width:2px;height:1.05em;background:#e2457f;vertical-align:-2px;margin-left:2px;animation:gfblink .8s steps(1) infinite}
+  @keyframes gfblink{50%{opacity:0}}
+  .gfmsg .btn{margin-top:18px;font-size:1.1rem;padding:14px 28px;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s;pointer-events:none}
+  .gfmsg .btn.on{opacity:1;transform:none;pointer-events:auto}
+  @media (max-height:740px) and (orientation:portrait){.gfmsg{font-size:.95rem;line-height:1.35}.gfmsg h2{font-size:2.5rem}.gfmsg .btn{margin-top:10px;padding:12px 24px;font-size:1rem}}
+  .gfskip{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;border:none;background:rgba(255,255,255,.7);color:#b03a6c;font-family:inherit;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px;cursor:pointer;display:none}
 </style>
 </head>
 <body>
@@ -256,8 +288,27 @@
 <div class="cloud" style="width:100px;height:46px;top:30%;right:-30px"></div>
 <div class="cloud" style="width:120px;height:52px;bottom:16%;left:8%"></div>
 
+<!-- 🎁 SOVG'A: quti -> sevgi daraxti -> xat -> o'yin -->
+<div id="gift" class="screen active">
+  <canvas id="gfCv"></canvas>
+  <div class="gfstage" id="gfStage">
+    <div class="gfhint">Umida, senga kichik sovg'am bor 🎁<small>qutini bos</small></div>
+    <div class="gfbox" id="gfBox">
+      <div class="gfglow"></div>
+      <div class="gfbody"></div>
+      <div class="gflid"><svg class="gfbow" viewBox="0 0 100 60"><path d="M50 55 C30 20 5 15 8 38 C10 55 35 55 50 55 Z" fill="#ffd25e" stroke="#e8a92e" stroke-width="3"/><path d="M50 55 C70 20 95 15 92 38 C90 55 65 55 50 55 Z" fill="#ffd25e" stroke="#e8a92e" stroke-width="3"/><circle cx="50" cy="52" r="8" fill="#ffc23d" stroke="#e8a92e" stroke-width="3"/></svg></div>
+    </div>
+  </div>
+  <div class="gfmsg" id="gfMsg" style="display:none">
+    <h2 id="gfName"></h2>
+    <div id="gfText"></div>
+    <button class="btn" id="gfNext">Senga yana bir syurpriz bor ▶</button>
+  </div>
+  <button class="gfskip" id="gfSkip">⏩ tez</button>
+</div>
+
 <!-- START -->
-<div id="start" class="screen active">
+<div id="start" class="screen">
   <div class="mascot">💘</div>
   <h1>Yuraklarni ushla!</h1>
   <div class="sub">Umida uchun kichik hazil-o'yin 😄</div>
@@ -871,6 +922,98 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
       {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.2)`,opacity:0}],
       {duration:900+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'});
     setTimeout(()=>h.remove(),1500)}}
+
+/* ===== 🎁 SOVG'A VA SEVGI DARAXTI =====
+   Hammasi gf- nomli: boshqa ekranlardagi funksiyalar bilan to'qnashmaydi.
+   Daraxt birlik koordinatada (S = piksel/birlik): tana (0,0)->(0,-1), yurak-gulbarg toji markazi (0,-2),
+   toj (x²+y²-1)³ - x²y³ <= 0 shaklida. O'lcham o'zgarsa faqat S va markaz qayta hisoblanadi. */
+(function(){
+  const cv=$('gfCv'),ctx=cv.getContext('2d'),scr=$('gift');
+  const COLS=['#ff8fb8','#ff6fa5','#ff4d8d','#ffb3cf','#f7a8c4','#ff3366','#ffc6dc','#e85b8a'];
+  const LINES=['Bilasanmi, senga ko\'pdan beri bir gap aytmoqchi edim…',
+    'Sen kulganingda atrofdagi hamma narsa yorishib ketadi ☀️',
+    'Sen bilan gaplashgan har bir kunim — eng yaxshi kunim.',
+    'Bu daraxt — yuragimda sen uchun gullagan hislar 🌸',
+    'Men seni yaxshi ko\'raman 💕'];
+  let W=0,H=0,S=0,ox=0,oy=0,land=false,t0=0,running=false,phase=0,lastF=0,typed=false,notified={};
+  const sprites=COLS.map(c=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d');
+    g.fillStyle=c;g.beginPath();g.moveTo(32,56);g.bezierCurveTo(4,36,6,10,22,10);g.bezierCurveTo(28,10,32,15,32,19);
+    g.bezierCurveTo(32,15,36,10,42,10);g.bezierCurveTo(58,10,60,36,32,56);g.fill();
+    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(22,20,5,3,-.6,0,6.3);g.fill();return k});
+  // shoxlar
+  const br=[];
+  (function grow(x,y,a,len,w,d,ts){const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len,dur=.32;br.push({x,y,x2,y2,w,ts,dur});
+    if(d>=6)return;const n=d<2?2:(Math.random()<.35?3:2);
+    for(let i=0;i<n;i++){const sp=(n===2?(i?1:-1):(i-1))*(.32+Math.random()*.22)+(Math.random()-.5)*.12;
+      grow(x2,y2,a+sp,len*(.7+Math.random()*.1),w*.66,d+1,ts+dur)}})(0,-1,-Math.PI/2,.5,.1,0,1.15);
+  const inHeart=(x,y)=>{const a=x*x+y*y-1;return a*a*a-x*x*y*y*y<=0};
+  const bl=[];
+  while(bl.length<620){const x=(Math.random()*2-1)*1.16,y=Math.random()*2.3-1.05;if(!inHeart(x,y))continue;
+    const dist=Math.hypot(x,y-.1);bl.push({x:x*1.08,y:-2-y*0.95,r:.05+Math.random()*.07+(Math.random()<.08?.05:0),c:Math.random()*COLS.length|0,
+      rot:(Math.random()-.5)*.9,ts:2.7+dist*1.3+Math.random()*.7})}
+  bl.sort((a,b)=>a.r-b.r);
+  const petals=[];let petT=0;
+  function layout(){const dpr=Math.min(2,devicePixelRatio||1);W=scr.clientWidth;H=scr.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    land=W/H>1.05;const m=$('gfMsg');
+    if(land){const aw=W*.52,ah=H*.86;S=Math.min(ah/3.5,aw/2.6);ox=W*.70;oy=H*.5+S*1.62;
+      Object.assign(m.style,{left:'6%',width:'40%',top:'50%',bottom:'auto',transform:'translateY(-50%)'})}
+    else{const ah=H*(H<720?.42:.5),aw=W*.92;S=Math.min(ah/3.45,aw/2.6);ox=W/2;oy=H*.04+S*3.4;
+      Object.assign(m.style,{left:'7%',width:'86%',top:(oy+14)+'px',bottom:'64px',transform:'none'})}}
+  addEventListener('resize',()=>{if(scr.classList.contains('active'))layout()});
+  const E=t=>t<0?0:t>1?1:t;
+  const back=t=>{t=E(t);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+  const P=(x,y)=>[ox+x*S,oy+y*S];
+  function frame(now){
+    if(!running||!scr.classList.contains('active')){running=false;return}
+    const T=(now-t0)/1000,dt=Math.min(.05,(now-lastF)/1000||0);lastF=now;
+    ctx.clearRect(0,0,W,H);
+    // yer
+    const gl=E(T/.8);ctx.strokeStyle='rgba(200,90,130,.35)';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(ox-S*1.5*gl,oy);ctx.quadraticCurveTo(ox,oy-S*.08,ox+S*1.5*gl,oy);ctx.stroke();
+    // tana
+    const tk=E((T-.3)/.85),[bx,by]=P(0,0),[tx,ty]=P(0,-1*tk);
+    if(tk>0){ctx.strokeStyle='#8a4b3c';ctx.lineCap='round';ctx.lineWidth=S*.12;ctx.beginPath();ctx.moveTo(bx,by);
+      ctx.quadraticCurveTo(bx+S*.05,(by+ty)/2,tx,ty);ctx.stroke()}
+    ctx.strokeStyle='#8a4b3c';
+    for(const b of br){const k=E((T-b.ts)/b.dur);if(k<=0)continue;const [x1,y1]=P(b.x,b.y),[x2,y2]=P(b.x+(b.x2-b.x)*k,b.y+(b.y2-b.y)*k);
+      ctx.lineWidth=Math.max(1,b.w*S);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+    // gulbarg-yuraklar
+    for(const h of bl){const k=back((T-h.ts)/.45);if(k<=0)continue;const [x,y]=P(h.x,h.y),z=h.r*S*2.2*k;
+      ctx.save();ctx.translate(x,y);ctx.rotate(h.rot);ctx.drawImage(sprites[h.c],-z/2,-z/2,z,z);ctx.restore()}
+    if(T>2.9&&!notified.tree){notified.tree=1;notify('🌳 Sevgi daraxti o\'smoqda')}
+    // to'kilayotgan barglar
+    if(T>4){petT-=dt;if(petT<=0&&petals.length<70){petT=.09+Math.random()*.12;const h=bl[Math.random()*bl.length|0];
+      petals.push({x:h.x,y:h.y,vx:(Math.random()-.3)*.25,vy:.12+Math.random()*.18,r:h.r*.9,c:h.c,rot:Math.random()*6,vr:(Math.random()-.5)*3,ph:Math.random()*6,a:1})}}
+    for(let i=petals.length-1;i>=0;i--){const q=petals[i];q.ph+=dt*2;q.x+=(q.vx+Math.sin(q.ph)*.18)*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;
+      if(q.y>-.02){q.y=-.02;q.vx=0;q.vy=0;q.vr=0;q.a-=dt*.35}
+      if(q.a<=0||Math.abs(q.x)>4){petals.splice(i,1);continue}
+      const [x,y]=P(q.x,q.y),z=q.r*S*2;ctx.globalAlpha=Math.max(0,q.a);ctx.save();ctx.translate(x,y);ctx.rotate(q.rot);ctx.drawImage(sprites[q.c],-z/2,-z/2,z,z);ctx.restore();ctx.globalAlpha=1}
+    if(T>5.3&&phase===1){phase=2;startText()}
+    requestAnimationFrame(frame)}
+  // xat (yozuv mashinkasi)
+  let typeTimer=null;
+  function startText(){const m=$('gfMsg');m.style.display='block';$('gfSkip').style.display='block';
+    const nm='Umida';let i=0,li=0,ci=0;$('gfName').textContent='';$('gfText').innerHTML='';
+    const cur='<span class="gfcur"></span>';
+    function finish(){clearTimeout(typeTimer);typed=true;$('gfName').textContent=nm;
+      $('gfText').innerHTML=LINES.map(l=>'<p>'+l+'</p>').join('');$('gfNext').classList.add('on');$('gfSkip').style.display='none';
+      if(!notified.read){notified.read=1;notify('💌 Sevgi xatini oxirigacha o\'qidi')}}
+    startText.finish=finish;
+    (function tick(){if(typed)return;
+      if(i<nm.length){i++;$('gfName').textContent=nm.slice(0,i);typeTimer=setTimeout(tick,140);return}
+      if(li>=LINES.length){finish();return}
+      ci++;const done=LINES.slice(0,li).map(l=>'<p>'+l+'</p>').join('');
+      $('gfText').innerHTML=done+'<p>'+[...LINES[li]].slice(0,ci).join('')+cur+'</p>';
+      if(ci>=[...LINES[li]].length){li++;ci=0;typeTimer=setTimeout(tick,650)}else typeTimer=setTimeout(tick,48)})()}
+  $('gfSkip').onclick=e=>{e.stopPropagation();startText.finish&&startText.finish()};
+  $('gfMsg').onclick=e=>{if(e.target.id!=='gfNext'&&!typed&&startText.finish)startText.finish()};
+  let opened=false;
+  $('gfBox').onclick=()=>{if(opened)return;opened=true;$('gfBox').classList.add('open');tone(660,'triangle');setTimeout(()=>tone(880,'triangle'),180);setTimeout(()=>tone(1180,'triangle'),360);
+    notify('🎁 Umida sovg\'a qutisini ochdi');
+    setTimeout(()=>{$('gfStage').classList.add('gone');layout();phase=1;running=true;t0=lastF=performance.now();requestAnimationFrame(frame)},1150)};
+  $('gfNext').onclick=()=>{tone(680);notify('▶ Sevgi xatidan keyin o\'yinga o\'tdi');running=false;go('start')};
+  layout();
+})();
 </script>
 </body>
 </html>
