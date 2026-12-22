@@ -280,6 +280,28 @@
   .gfmsg .btn.on{opacity:1;transform:none;pointer-events:auto}
   @media (max-height:740px) and (orientation:portrait){.gfmsg{font-size:.95rem;line-height:1.35}.gfmsg h2{font-size:2.5rem}.gfmsg .btn{margin-top:10px;padding:12px 24px;font-size:1rem}}
   .gfskip{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3;border:none;background:rgba(255,255,255,.7);color:#b03a6c;font-family:inherit;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px;cursor:pointer;display:none}
+
+  /* xat ostidagi tugma qirqilmasin */
+  .gfmsg{padding-bottom:26px}
+  @media (orientation:portrait) and (max-width:600px){.gfmsg{font-size:.95rem;line-height:1.32}.gfmsg .btn{margin-top:10px;padding:12px 24px;font-size:1rem}}
+
+  /* ====== 3D QATLAM (scene3d.js ishga tushsa body.three) ====== */
+  #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  .three .sun,.three .cloud,.three .star{display:none}
+  .three #bridge,.three #congrats,.three #gift{background:none}
+  .three #gfCv,.three .gfbox>*{visibility:hidden}
+  .three .gfbox{filter:none}
+  .three .bscene>*,.three #field .heart,.three .basket,.three .photoheart svg{visibility:hidden}
+  .three .photoheart{filter:none}
+  .three .bscene{width:min(100%,680px,calc((100vh - 230px)*1.4667))}
+  .three .mascot,.three .qemo{visibility:hidden;animation:none;font-size:0!important;width:170px;height:clamp(70px,21vh,170px);margin-bottom:10px;filter:none}
+  .three h1{text-shadow:0 1px 0 #fff,0 2px 0 #ffd3e4,0 3px 0 #ffb9d4,0 4px 0 #ff9fc4,0 5px 0 #f285b0,0 12px 20px rgba(226,62,126,.35)}
+  .three #bridge h1{text-shadow:0 0 18px rgba(255,139,189,.6),0 2px 0 #b8336a,0 4px 0 #7d2350}
+  .three #bridge .sub,.three #congrats .sub{text-shadow:0 1px 6px rgba(10,10,40,.8)}
+  .three .mcard{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+  .three .mcard:active{transform:perspective(700px) translateY(6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .three .mcard .ic{filter:drop-shadow(0 8px 6px rgba(226,62,126,.3))}
+  .piece.drag{filter:drop-shadow(0 20px 16px rgba(90,20,50,.45)) brightness(1.06)}
 </style>
 </head>
 <body>
@@ -770,13 +792,13 @@ function piecePath(r,c,ts){const {H,V,n}=pz;const P=new Path2D();
 function jLayout(){ // ramka va laganda joylari
   const pa=$('parea'),W=pa.clientWidth,Hh=pa.clientHeight,n=pz.n,land=W>Hh*1.15;
   let bw=land?Math.min(Hh-20,W*.52):Math.min(W-28,Hh*.56);bw=Math.floor(Math.max(150,bw));
-  const ts=bw/n,pad=Math.ceil(ts*.32);
+  const ts=bw/n,pad=Math.ceil(ts*.37);
   const bx=land?Math.max(14,Math.floor(W*.03)):Math.floor((W-bw)/2),by=land?Math.floor((Hh-bw)/2):12;
   const tray=land?{x:bx+bw+16,y:4,w:W-(bx+bw+16)-58,h:Hh-8}:{x:4,y:by+bw+16,w:W-8,h:Hh-(by+bw+16)-56};
   return {W,H:Hh,bw,ts,pad,bx,by,tray}}
 
 function drawPieces(){
-  const g=pz.g,{bw,ts,pad,bx,by}=g,n=pz.n,img=PZIMG[pz.L.img],dpr=Math.min(2,devicePixelRatio||1);
+  const g=pz.g,{bw,ts,pad,bx,by}=g,n=pz.n,dpr=Math.min(2,devicePixelRatio||1);
   const b=$('board');b.style.left=bx+'px';b.style.top=by+'px';b.style.width=b.style.height=bw+'px';
   $('ghost').style.backgroundImage=`url(${pz.L.img})`;$('ghost').style.opacity=pz.L.g;$('peek').style.backgroundImage=`url(${pz.L.img})`;
   // ramkadagi bo'lak konturlari (xira)
@@ -785,13 +807,18 @@ function drawPieces(){
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){gx.save();gx.translate(c*ts,r*ts);gx.stroke(piecePath(r,c,ts));gx.restore()}
   pz.pieces.forEach(p=>{
     const cv=p.el,sz=ts+2*pad;cv.width=Math.ceil(sz*dpr);cv.height=Math.ceil(sz*dpr);cv.style.width=cv.style.height=sz+'px';
-    const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.translate(pad,pad);
-    p.path=piecePath(p.r,p.c,ts);x.save();x.clip(p.path);x.drawImage(img,-p.c*ts,-p.r*ts,bw,bw);
-    // yengil 3D qirra
-    x.restore();x.lineWidth=Math.max(1,ts*.025);x.strokeStyle='rgba(255,255,255,.75)';x.stroke(p.path);
-    x.lineWidth=Math.max(.6,ts*.012);x.strokeStyle='rgba(80,20,45,.35)';x.stroke(p.path);
-    p.ctx=x;p.dpr=dpr;
+    p.path=piecePath(p.r,p.c,ts);p.ctx=cv.getContext('2d');p.dpr=dpr;paintPiece(p);
   })}
+// bo'lakni chizish: joylashmagan bo'lak qalin (3D) ko'rinadi, joyiga tushgani tekis
+function paintPiece(p){
+  const {bw,ts,pad}=pz.g,x=p.ctx,d=p.dpr,th=p.locked?0:Math.max(2,Math.round(ts*.05));
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,p.el.width,p.el.height);
+  for(let k=th*d;k>0;k--){x.setTransform(d,0,0,d,pad*d,pad*d+k);x.fillStyle=k>th*d*.75?'#8a3f5f':'#d98aa9';x.fill(p.path)}
+  x.setTransform(d,0,0,d,pad*d,pad*d);
+  x.save();x.clip(p.path);x.drawImage(PZIMG[pz.L.img],-p.c*ts,-p.r*ts,bw,bw);x.restore();
+  x.lineWidth=Math.max(1,ts*.025);x.strokeStyle='rgba(255,255,255,.75)';x.stroke(p.path);
+  x.lineWidth=Math.max(.6,ts*.012);x.strokeStyle='rgba(80,20,45,.35)';x.stroke(p.path);
+}
 function homeOf(p){const {ts,pad,bx,by}=pz.g;return [bx+p.c*ts-pad,by+p.r*ts-pad]}
 function pzPlace(p,x,y){p.x=x;p.y=y;p.el.style.transform=`translate(${x}px,${y}px)`}
 function scatter(p){const {tray,ts,pad,W,H}=pz.g,sz=ts+2*pad;
@@ -836,7 +863,7 @@ function startPuzzle(li){
     const [hx,hy]=homeOf(p);if(Math.hypot(p.x-hx,p.y-hy)<pz.g.ts*.32)lockPiece(p)};
   pa.addEventListener('pointerup',end);pa.addEventListener('pointercancel',end);
 })();
-function lockPiece(p,silent){const [hx,hy]=homeOf(p);pzPlace(p,hx,hy);p.locked=true;p.el.classList.add('locked');p.el.style.zIndex=5;
+function lockPiece(p,silent){const [hx,hy]=homeOf(p);pzPlace(p,hx,hy);p.locked=true;paintPiece(p);p.el.classList.add('locked');p.el.style.zIndex=5;
   if(silent)return;
   p.el.classList.remove('snap');void p.el.offsetWidth;p.el.classList.add('snap');tone(880,'triangle');setTimeout(()=>tone(1175,'sine'),70);
   if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
@@ -1015,5 +1042,6 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
   layout();
 })();
 </script>
+<script type="module" src="scene3d.js"></script>
 </body>
 </html>
