@@ -1,0 +1,3 @@
+Rasm va modellar: Poly Haven (polyhaven.com), CC0: grasslands_sunset, kloppenheim_06_puresky, wicker_basket_01, street_lamp_01, fir_sapling_medium, sakura_bark, crepe_satin, rough_linen, wood_table_001 (ranglari o'zgartirilgan).
+Oy: three.js namunalari (moon_1024.jpg). Emojilar: Microsoft Fluent Emoji (MIT, em/LICENSE.txt).
+Shriftlar: Great Vibes, Cormorant Garamond, Playfair Display (SIL OFL 1.1).

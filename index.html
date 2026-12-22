@@ -15,13 +15,16 @@
 <meta property="og:title" content="Senga kichik sovg'a bor 🎁">
 <meta property="og:description" content="Qutini och 💘">
 <meta property="og:image" content="https://umud-xacer.github.io/galaxy/icons/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/vibes.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:'Great Vibes';src:url(fonts/vibes.woff2) format('woff2');unicode-range:U+0-2F,U+3A-FFFF;font-display:swap}
+  @font-face{font-family:'Cormorant';src:url(fonts/cormorant.woff2) format('woff2');unicode-range:U+0-2F,U+3A-FFFF;font-weight:300 700;font-display:swap}
+  @font-face{font-family:'Raqam';src:url(fonts/digits.woff2) format('woff2');font-weight:400 900;unicode-range:U+30-39}
+  @font-face{font-family:'Playfair';src:url(fonts/playfair-i.woff2) format('woff2');unicode-range:U+0-2F,U+3A-FFFF;font-style:italic;font-weight:400 900;font-display:swap}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{--p1:#ff8bbd;--p2:#ff5e9c;--yellow:#ffd36e;--ink:#7a3356}
-  html,body{height:100%;overflow:hidden;font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);
+  html,body{height:100%;overflow:hidden;font-family:'Cormorant','Raqam',Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink);
     background:linear-gradient(170deg,#ffc2dd 0%,#ffd7c9 42%,#fff0e6 72%,#e8f4ff 100%);touch-action:none;user-select:none}
   body{position:fixed;inset:0}
 
@@ -324,9 +327,66 @@
   .three .mcard:active{transform:perspective(700px) translateY(6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
   .three .mcard .ic{filter:drop-shadow(0 8px 6px rgba(226,62,126,.3))}
   .piece.drag{filter:drop-shadow(0 20px 16px rgba(90,20,50,.45)) brightness(1.06)}
+
+  /* ====== SEVGI USLUBI: xattot sarlavha, shisha kartalar, atirgul-oltin ranglar ====== */
+  :root{--ink:#5d2038;--rose:#a5123f;--p2:#b81649;--gold:#d9a05a;--script:'Great Vibes','Raqam','Snell Roundhand',cursive;--ital:'Playfair','Raqam','Georgia',serif}
+  .em{display:inline-block;width:1.18em;height:1.18em;vertical-align:-.24em;object-fit:contain;pointer-events:none;margin:0 .04em}
+  h1,.gfhint,.pover h2,.cheer,.jhud .jt,.newrec,.ctitle span{font-family:var(--script);font-weight:400;letter-spacing:0}
+  .screen h1{font-size:clamp(3rem,13.5vw,5.4rem);line-height:1.02;color:var(--rose)}
+  .three .screen h1,.screen h1{text-shadow:0 1px 0 rgba(255,255,255,.75),0 0 22px rgba(255,240,240,.95),0 10px 26px rgba(150,20,70,.28)}
+  .sub,.howto,.hint,.stat span,.mcard small,.plbl{font-weight:700}
+  .sub{font-size:clamp(1.2rem,5vw,1.55rem);opacity:1;text-shadow:0 0 14px rgba(255,245,245,.95);line-height:1.25}
+  .howto,.stat,.mcard,.btn.ghost{background:linear-gradient(150deg,rgba(255,255,255,.74),rgba(255,236,240,.5));border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 18px 40px rgba(130,25,65,.2),inset 0 0 0 1px rgba(217,160,90,.28)}
+  .howto{border-radius:24px;padding:16px 20px;font-size:1.13rem;line-height:1.38;max-width:390px}
+  .btn,.askbtn{font-family:var(--ital);font-style:italic;font-weight:600;letter-spacing:.01em;border:1px solid rgba(255,214,170,.65);text-shadow:0 1px 2px rgba(70,0,25,.45);
+    background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 46%),linear-gradient(135deg,#d92d5f,#97103a 70%,#7d0b30);box-shadow:0 14px 28px rgba(130,10,50,.38),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 14px rgba(70,0,25,.35)}
+  .btn:active,.askbtn:active{transform:translateY(2px) scale(.985);box-shadow:0 6px 14px rgba(130,10,50,.4),inset 0 2px 8px rgba(70,0,25,.45)}
+  .btn.yellow{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 46%),linear-gradient(135deg,#f3cf93,#c98d42);color:#53290a;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:0 14px 28px rgba(150,90,30,.34),inset 0 1px 0 rgba(255,255,255,.7)}
+  .btn.ghost{color:var(--rose);text-shadow:none}
+  .btn.yellow:active,.btn.ghost:active{box-shadow:0 6px 12px rgba(130,10,50,.25)}
+  #yesBtn{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 46%),linear-gradient(135deg,#e2376a,#97103a);box-shadow:0 14px 28px rgba(130,10,50,.38),inset 0 1px 0 rgba(255,255,255,.5)}
+  #noBtn{background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,236,240,.6));color:var(--ink);text-shadow:none;box-shadow:0 12px 24px rgba(130,25,65,.2)}
+  .mcard{border-radius:26px;font-size:1.06rem}.mcard:active{box-shadow:0 8px 18px rgba(130,25,65,.22)}
+  .mcard b,.stat b{font-family:var(--ital);font-style:italic;font-weight:600;color:var(--rose)}
+  .mcard small{font-size:1.02rem;opacity:.95}.stat span{font-size:.98rem;opacity:.95}.stat{border-radius:20px}
+  .mute,.chip,.scorechip,.jbtn,.ptimer,.gfskip{background:rgba(255,250,250,.72);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 6px 16px rgba(130,25,65,.18);font-weight:700}
+  .scorechip{color:var(--rose);font-size:1.3rem}.chip{font-size:1.1rem}.lvlchip{background:linear-gradient(135deg,#f7dcae,#d9a05a);color:#53290a}
+  .meterwrap{background:rgba(255,250,250,.5);border:1px solid rgba(255,255,255,.9);height:14px}.meter{background:linear-gradient(90deg,#f0b9a0,#d92d5f,#97103a)}
+  .newrec{font-size:2.3rem;color:#a8691d;text-shadow:0 0 16px #fff}.cheer{font-size:3.4rem;color:var(--rose);text-shadow:0 0 18px #fff,0 0 34px #fff}
+  .pop{font-size:1.6rem;color:var(--rose)}.combo{font-size:1.25rem;color:var(--rose);text-shadow:0 0 10px #fff}.hint{font-size:1.15rem;opacity:1;text-shadow:0 0 12px #fff}
+  .jhud .jt{font-size:1.9rem;color:var(--rose)}.pover h2{font-size:2.6rem}.pover.win h2{font-size:2rem}.plbl{font-size:1.1rem}.tbar i{background:linear-gradient(90deg,#97103a,#e8b27a)}
+  #pauseBox{background:rgba(255,232,236,.55);backdrop-filter:blur(16px)}
+  .three #bridge h1{font-size:clamp(2.4rem,10.5vw,4.2rem)!important;color:#ffe9e2;text-shadow:0 0 22px rgba(255,150,180,.75),0 3px 14px rgba(20,5,40,.9)}
+  #bridge .sub,#congrats .sub{color:#fff1ee;font-size:clamp(1.2rem,4.8vw,1.5rem)}
+  .ctitle span{font-size:clamp(2.5rem,12.5vw,5.4rem);margin:0 -.01em;text-shadow:0 0 18px rgba(255,190,130,.75),0 0 34px rgba(255,94,130,.7)!important}
+  .gfhint{text-wrap:balance;font-size:clamp(2.3rem,10vw,4.2rem);line-height:1.05;color:var(--rose);margin-bottom:clamp(70px,13vh,130px);text-shadow:0 0 20px rgba(255,248,244,1),0 0 44px rgba(255,248,244,.9)}
+  .gfhint small{font-family:var(--ital);font-style:italic;font-weight:500;font-size:.42em;opacity:1;color:#7c2a48;margin-top:12px;animation:tapme 1.8s ease-in-out infinite}
+  @keyframes tapme{50%{opacity:.5;transform:translateY(3px)}}
+  .three .gfbox{animation:none;width:min(50vw,34vh,270px)}
+  .gfmsg{color:#521a31;font-weight:700;font-size:clamp(1.12rem,4.5vw,1.5rem)!important;line-height:1.26!important;padding:12px 20px 18px;border-radius:26px;background:linear-gradient(160deg,rgba(255,252,247,.86),rgba(255,236,236,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(90,20,50,.28),inset 0 0 0 1px rgba(217,160,90,.45)}
+  .gfmsg h2{color:var(--rose);font-size:clamp(2.7rem,11vw,4.4rem)!important;text-shadow:none}
+  @media (orientation:portrait) and (max-width:600px){.gfmsg{font-size:clamp(1rem,4.3vw,1.35rem)!important;line-height:1.2!important}.gfmsg h2{font-size:2.5rem!important;margin-bottom:2px}.gfmsg .btn{margin-top:8px}}
+  .gfcur{background:var(--rose)}
+  .gfmsg .btn{white-space:nowrap;max-width:100%;padding:12px clamp(14px,5vw,28px)!important;font-size:clamp(.95rem,4.1vw,1.15rem)!important}
+  #boot{background:linear-gradient(#e9aabb,#ffe9e2 60%,#e7b3bf)}
+  @media (max-height:700px){.screen h1{font-size:clamp(2.6rem,11vw,3.6rem)}.howto{font-size:1rem}}
+  @media (max-height:520px){.screen h1{font-size:clamp(2.1rem,6.5vw,3rem)}.sub{font-size:1.1rem}.howto{font-size:.98rem;max-width:620px}.gfhint{font-size:2.3rem;margin-bottom:40px}.three .gfbox{width:32vh}
+    .three #bridge h1{font-size:2.1rem!important}.ctitle span{font-size:2.6rem}.gfmsg{font-size:1.05rem!important}.gfmsg h2{font-size:2.3rem!important}}
 </style>
 </head>
 <body>
+<script>
+/* emojilar rasm bilan almashtiriladi (Microsoft Fluent 3D): qurilmada emoji shrifti bo'lmasa ham ko'rinadi */
+(()=>{const HAS=new Set('1f319 1f31f 1f333 1f338 1f381 1f389 1f38a 1f3ae 1f3c6 1f3e0 1f440 1f441 1f448 1f449 1f451 1f48c 1f493 1f494 1f495 1f496 1f497 1f498 1f49d 1f49e 1f4a7 1f4aa 1f4f2 1f4f8 1f501 1f507 1f50a 1f525 1f601 1f604 1f605 1f607 1f609 1f60a 1f60d 1f61c 1f622 1f643 1f648 1f64f 1f90d 1f914 1f929 1f92d 1f947 1f97a 1f9e9 1f9fa 23e9 23f0 23f1 23f8 2600 26a1 2705 2728 2764 2764-200d-1fa79 2b50'.split(' '));
+  const RE=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu,code=e=>[...e].map(c=>c.codePointAt(0).toString(16)).filter(c=>c!=='fe0f').join('-');
+  function fix(n){const t=n.data;if(!n.parentNode||/^(SCRIPT|STYLE|TITLE)$/.test(n.parentNode.nodeName)||n.parentNode.namespaceURI.includes('svg'))return;RE.lastIndex=0;if(!RE.test(t))return;
+    const f=document.createDocumentFragment();let i=0,hit=false;for(const m of t.matchAll(RE)){const c=code(m[0]);if(!HAS.has(c))continue;hit=true;f.append(t.slice(i,m.index));const g=new Image();g.className='em';g.alt=m[0];g.decoding='sync';g.draggable=false;g.onerror=()=>g.replaceWith(g.alt+'\u2060');g.src='em/'+c+'.webp';f.append(g);i=m.index+m[0].length}
+    if(hit){f.append(t.slice(i));n.replaceWith(f)}}
+  const walk=n=>{if(n.nodeType===3){if(!n.data.endsWith('\u2060'))fix(n)}else if(n.nodeType===1){const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)}};
+  new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?walk(m.target):m.addedNodes.forEach(walk))).observe(document.body,{childList:true,characterData:true,subtree:true});
+  addEventListener('load',()=>HAS.forEach(c=>{new Image().src='em/'+c+'.webp'}));
+})();
+</script>
 <div id="boot"><svg viewBox="0 0 100 92" aria-label="Yuklanmoqda"><path d="M50 90 C18 68 0 50 0 28 C0 11 13 0 28 0 C39 0 46 6 50 14 C54 6 61 0 72 0 C87 0 100 11 100 28 C100 50 82 68 50 90Z" fill="#ff5e9c"/></svg></div>
 <div class="sun"></div>
 <div class="cloud" style="width:140px;height:60px;top:14%;left:-40px"></div>
@@ -358,7 +418,7 @@
   <h1>Yuraklarni ushla!</h1>
   <div class="sub">Umida uchun kichik hazil-o'yin 😄</div>
   <div class="howto">🧺 Savatchani barmoq (yoki sichqoncha) bilan surib, tushayotgan <b>yuraklarni</b> ushla 💕<br>❤️ 5 ta jon: yurakni tushirib yuborsang — jon ketadi<br>💔 singan yurakni ushlama! 🌟 = +3<br>Har 25 ta yurakda tezlashadi ⚡ Rekord qo'y! 🏆<br>12 ochkodan keyin — syurpriz 🤭</div>
-  <button class="btn" id="playBtn">BOSHLADIK! ▶</button>
+  <button class="btn" id="playBtn">Boshladik ▶</button>
 </div>
 
 <!-- KO'PRIK (kecha, to'lin oy) -->
@@ -455,7 +515,7 @@
         <h2 id="poTitle">Yechding!</h2>
         <div class="stars" id="poStars"></div>
         <div class="plbl" id="poInfo"></div>
-        <div class="newrec" id="poRec">🏆 YANGI REKORD!</div>
+        <div class="newrec" id="poRec">🏆 Yangi rekord!</div>
         <div class="prow">
           <button class="btn" id="poNext">Keyingi daraja ▶</button>
           <button class="btn ghost" id="poMenu">🏠 Menyu</button>
@@ -469,7 +529,7 @@
 <div id="over" class="screen">
   <div class="mascot" id="overEmo">😅</div>
   <h1 id="overTitle">O'yin tugadi!</h1>
-  <div class="newrec" id="newrec">🏆 YANGI REKORD! 🏆</div>
+  <div class="newrec" id="newrec">🏆 Yangi rekord! 🏆</div>
   <div class="stats">
     <div class="stat"><b id="sScore">0</b><span>ochko</span></div>
     <div class="stat"><b id="sBest">0</b><span>rekord 🏆</span></div>
@@ -516,7 +576,7 @@
 <!-- YES -->
 <div id="yes" class="screen">
   <div class="mascot" style="font-size:90px">💞</div>
-  <h1>HA DEDI!! 🎉</h1>
+  <h1>Ha dedi! 🎉</h1>
   <div class="sub" id="yesMsg">Bilardim-a 😄 Sen dunyodagi eng zo'r qizsan, Umida! ❤️</div>
   <div class="btnrow"><button class="btn yellow" id="again">Rekordni yangilash 🔁</button><button class="btn ghost" id="yesMenu">🎮 O'yinlar</button></div>
 </div>
@@ -638,7 +698,7 @@ function showBridge(){
 (function(){const c=$('cstars');for(let i=0;i<90;i++){const d=document.createElement('div');d.className='star';
   d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';const z=1+Math.random()*2.5;d.style.width=d.style.height=z+'px';
   d.style.animationDelay=(Math.random()*2.4)+'s';c.appendChild(d)}})();
-(function(){const w='TABRIKLAYMIZ!';$('ctitle').innerHTML=[...w].map((c,i)=>`<span style="animation-delay:${2.7+i*.08}s,${3.6+i*.08}s">${c}</span>`).join('')})();
+(function(){const w='Tabriklaymiz!';$('ctitle').innerHTML=[...w].map((c,i)=>`<span style="animation-delay:${2.7+i*.08}s,${3.6+i*.08}s">${c}</span>`).join('')})();
 function fireworks(n){const cols=['#ff5e9c','#ffd36e','#8be58b','#7cc8ff','#c79bff','#ff8a5c'];
   for(let k=0;k<n;k++)setTimeout(()=>{if(!$('congrats').classList.contains('active'))return;
     const cx=innerWidth*(.15+Math.random()*.7),cy=innerHeight*(.12+Math.random()*.4),col=cols[Math.random()*cols.length|0];
@@ -697,14 +757,14 @@ function spawnHeart(){
   else if(r>.86)kind='gold';
   else if(score>=40&&lives<MAXLIVES&&r>.84)kind='life';
   const el=document.createElement('div');el.className='heart'+(kind==='gold'?' gold':kind==='bad'?' bad':'');
-  el.textContent=kind==='gold'?'🌟':kind==='bad'?'💔':kind==='life'?'❤️‍🩹':EMO[Math.random()*EMO.length|0];
+  const emo=el.textContent=kind==='gold'?'🌟':kind==='bad'?'💔':kind==='life'?'❤️‍🩹':EMO[Math.random()*EMO.length|0];
   field.appendChild(el);
   const m=speedMul(level),base=Math.max(105,H*.16);
   // adolatli joy: oldingisidan juda uzoq bo'lmasin (yuqori darajada masofa qisqaradi)
   const reach=Math.max(W*.35,W*(1.05-level*.07));
   let x=30+Math.random()*(W-60);if(lastX!==null&&kind!=='bad'){x=Math.max(30,Math.min(W-30,lastX+(Math.random()*2-1)*reach))}
   if(kind!=='bad')lastX=x;
-  hearts.push({el,x,y:-50,kind,
+  hearts.push({el,emo,x,y:-50,kind,
     speed:(base+Math.random()*55)*m*(kind==='bad'?.9:1),
     swayF:1.2+Math.random()*1.6,swayA:(20+Math.random()*22)/Math.sqrt(m),phase:Math.random()*6.28,
     rot:(-20+Math.random()*40),rotV:-40+Math.random()*80});
@@ -750,7 +810,7 @@ function caught(h,i){
   combo++;caughtN++;maxCombo=Math.max(maxCombo,combo);
   const pts=(h.kind==='gold'?3:1)*mult();const before=score;score+=pts;
   tone(h.kind==='gold'?980:520+Math.min(combo,30)*14,h.kind==='gold'?'triangle':'sine');
-  pop(h.x,h.y-10,'+'+pts+(h.kind==='gold'?' 🌟':' '+h.el.textContent));
+  pop(h.x,h.y-10,'+'+pts+(h.kind==='gold'?' 🌟':' '+(h.emo||'💕')));
   if(combo===10)cheer('🔥 Kombo ×2!');else if(combo===25)cheer('🔥🔥 Kombo ×3!');
   if(before<SURPRISE_AT&&score>=SURPRISE_AT&&!surpriseSeen)cheer('🎁 Syurpriz ochildi!');
   if(before<=best&&score>best&&best>0){cheer('🏆 Yangi rekord!');tone(1320,'triangle')}
@@ -1032,7 +1092,7 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
     if(land){const aw=W*.52,ah=H*.86;S=Math.min(ah/3.5,aw/2.6);ox=W*.70;oy=H*.5+S*1.62;
       Object.assign(m.style,{left:'6%',width:'40%',top:'50%',bottom:'auto',transform:'translateY(-50%)'})}
     else{const ah=H*(H<720?.42:.5),aw=W*.92;S=Math.min(ah/3.45,aw/2.6);ox=W/2;oy=H*.04+S*3.4;
-      Object.assign(m.style,{left:'7%',width:'86%',top:(oy+14)+'px',bottom:'64px',transform:'none'})}}
+      Object.assign(m.style,{left:'7%',width:'86%',top:(oy+14)+'px',bottom:'16px',transform:'none'})}}
   addEventListener('resize',()=>{if(scr.classList.contains('active'))layout()});
   const E=t=>t<0?0:t>1?1:t;
   const back=t=>{t=E(t);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
@@ -1090,9 +1150,9 @@ function burstHearts(){const cx=innerWidth/2,cy=innerHeight*0.5;
 })();
 </script>
 <script>
-/* yuklanish ekrani: 3D tayyor bo'lganda yoki 6 soniyada (2D bilan) yopiladi */
+/* yuklanish ekrani: 3D tayyor bo'lganda yoki 14 soniyada (2D bilan) yopiladi */
 (function(){const b=$('boot'),off=()=>{b.classList.add('off');setTimeout(()=>b.remove(),600);mo.disconnect()};
-  const mo=new MutationObserver(()=>{if(document.body.classList.contains('three'))off()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(off,6000);window.no3d=off})();
+  const mo=new MutationObserver(()=>{if(document.body.classList.contains('three'))off()});mo.observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(off,14000);window.no3d=off})();
 /* ilova: internetsiz ishlash va telefonga o'rnatish */
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let askInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();askInstall=e;$('install').classList.add('on')});
