@@ -601,23 +601,17 @@ function device(){const u=navigator.userAgent;let d='Kompyuter';
   else if(/FBAN|FBAV/.test(u))br='Facebook ichida';else if(/EdgA?\//.test(u))br='Edge';else if(/OPR\//.test(u))br='Opera';
   else if(/YaBrowser/.test(u))br='Yandex';else if(/CriOS|Chrome\//.test(u))br='Chrome';else if(/Firefox|FxiOS/.test(u))br='Firefox';else if(/Safari/.test(u))br='Safari';
   return d+' · '+br+' · ekran '+screen.width+'×'+screen.height}
-const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-const getJSON=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-const INFO=withTimeout((async()=>{let j=await getJSON('https://ipwho.is/');
-  if(j&&j.success!==false&&j.ip)return{ip:j.ip,place:[j.city,j.region,j.country].filter(Boolean).join(', '),isp:(j.connection&&(j.connection.isp||j.connection.org))||''};
-  j=await getJSON('https://ipapi.co/json/');if(j&&j.ip)return{ip:j.ip,place:[j.city,j.region,j.country_name].filter(Boolean).join(', '),isp:j.org||''};
-  j=await getJSON('https://api.ipify.org?format=json');return j&&j.ip?{ip:j.ip,place:'',isp:''}:null})(),4000).then(v=>v||{ip:'aniqlanmadi',place:'',isp:''});
-function fmt(t,info){return TAG+(IS_TEST?'🧪 SINOV (sizning kompyuteringiz)\n':'')+t+
-  '\n🌐 IP: '+info.ip+(info.place?'\n📍 '+info.place:'')+(info.isp?'\n📶 '+info.isp:'')+'\n📱 '+device()+
+function fmt(t){return TAG+(IS_TEST?'🧪 SINOV (sizning kompyuteringiz)\n':'')+t+
+  '\n📱 '+device()+
   '\n🆔 Tashrif #'+VISIT+' ('+visits+'-marta)'+'\n🕒 '+new Date().toLocaleString('uz-UZ',{timeZone:'Asia/Tashkent'})}
 function post(full,beacon){if(!NOTIFY.ntfyTopic)return Promise.resolve();const url='https://ntfy.sh/'+NOTIFY.ntfyTopic;
   if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(url,full))return Promise.resolve();
   return fetch(url,{method:'POST',body:full,keepalive:true}).catch(()=>{})}
 let queue=Promise.resolve();
-function notify(t){queue=queue.then(()=>INFO).then(info=>{const full=fmt(t,info);console.log('[notify]',full);return post(full)})}
+function notify(t){queue=queue.then(()=>{const full=fmt(t);console.log('[notify]',full);return post(full)})}
 let leftSent=false;
 addEventListener('pagehide',()=>{if(leftSent)return;leftSent=true;const s=Math.round((Date.now()-T0)/1000),dur=s>=60?Math.floor(s/60)+' daq '+(s%60)+' s':s+' s';
-  INFO.then(info=>post(fmt('🚪 Umida chiqdi ('+dur+' o\'ynadi)',info),true))});
+  post(fmt('🚪 Umida chiqdi ('+dur+' o\'ynadi)'),true)});
 notify(visits>1?`👀 Umida o'yinni YANA ochdi (${visits}-marta)`:'👀 Umida o\'yin saytini ochdi');
 
 /* ===== OVOZ ===== */
