@@ -372,6 +372,13 @@
   @media (max-height:700px){.screen h1{font-size:clamp(2.6rem,11vw,3.6rem)}.howto{font-size:1rem}}
   @media (max-height:520px){.screen h1{font-size:clamp(2.1rem,6.5vw,3rem)}.sub{font-size:1.1rem}.howto{font-size:.98rem;max-width:620px}.gfhint{font-size:2.3rem;margin-bottom:40px}.three .gfbox{width:32vh}
     .three #bridge h1{font-size:2.1rem!important}.ctitle span{font-size:2.6rem}.gfmsg{font-size:1.05rem!important}.gfmsg h2{font-size:2.3rem!important}}
+  /* ====== YUMSHOQ YANGILASH: fokus halqasi, hover, kartalar ritmi ====== */
+  .btn:focus-visible,.mcard:focus-visible,.gfskip:focus-visible,.jbtn:focus-visible,.chip:focus-visible,.pausebtn:focus-visible{outline:3px solid #ffd36e;outline-offset:3px}
+  .mcard{transition:transform .18s ease,box-shadow .18s ease}
+  @media (hover:hover){.mcard:hover{transform:translateY(-3px);box-shadow:0 22px 44px rgba(130,25,65,.26),inset 0 0 0 1px rgba(217,160,90,.36)}}
+  .menu{gap:14px}
+  .howto,.stat,.mcard{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
